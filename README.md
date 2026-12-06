@@ -1,0 +1,13 @@
+# Tube Routes
+
+A searchable London rail map you can install on your phone: all Tube lines, DLR, Elizabeth line, every London Overground line and the cable car.
+
+- Search any station or line
+- Plan a route for a chosen date and time, with platform direction, changes and journey time
+- Takes account of weekend and night services, Christmas, planned engineering works (to 10 Jan 2027) and strikes
+- Make a phone wallpaper from any view (night, day or paper themes)
+- Works offline once installed
+
+Not live data: always check TfL on the day. Not affiliated with Transport for London. The map layout is original and is not the official Tube map.
+
+Station and line data: based on [nicola/tubemaps](https://github.com/nicola/tubemaps) and [oobrien/vis](https://github.com/oobrien/vis) network data.
