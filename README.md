@@ -6,6 +6,8 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 - Plan a route for a chosen date and time, with platform direction, changes and journey time
 - Takes account of weekend and night services, Christmas, planned engineering works (to 10 Jan 2027) and strikes
 - 100+ London attractions on the map with photos and descriptions from Wikipedia, searchable, with nearest stations
+- 54 popular restaurants (iconic institutions and Time Out's 2026 favourites)
+- Walking directions from any of the 3 nearest stations to an attraction or restaurant (OpenStreetMap routing), with links to Apple and Google Maps
 - Find the nearest stations to a postcode or your location (postcodes via postcodes.io)
 - Works offline once installed
 
