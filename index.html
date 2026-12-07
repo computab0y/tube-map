@@ -75,6 +75,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rp.min #rout,.rp.min .rin{display:none}
 .cbtn{display:flex;gap:8px;margin-top:10px}.cbtn button{flex:1;min-height:40px;font-size:14px}
 .dock button{padding:0 12px}
+.tsel{display:flex;align-items:center;gap:2px;height:28px}.tsel b{font-weight:600}.tsel select{border:0;background:transparent;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;padding:0 2px;height:28px;cursor:pointer}
 .shr{display:flex;gap:8px;margin:2px 0 8px}.shr a,.shr button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none}
 .wa{background:#25d366;color:#0b2e17;border:0}.shr button{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 
@@ -99,7 +100,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div id="lines"><div class="chips" id="lc"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="fit">Reset</button><button id="wp">Wallpaper</button></div>
 <div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
-<div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><input type="time" id="rtm"></label><button id="rnow">Now</button></div><div class="rwl" id="rwl"></div><div id="rout"></div></div>
+<div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><div class="tsel"><select id="rh" aria-label="Hour"></select><b>:</b><select id="rmi" aria-label="Minutes"></select></div><input type="hidden" id="rtm" value="09:00"></label><button id="rnow">Now</button></div><div class="rwl" id="rwl"></div><div id="rout"></div></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -377,8 +378,12 @@ function notes(r){const box=el('div',{className:'svc'});
   SV.notes.forEach(n=>box.append(el('p',{className:'wk'},n)));if(SV.closed.size&&!SV.night)box.append(el('p',{className:'note'},'Red dashed sections on the map are closed at this time.'));
   if(other.length){const d=el('details');d.append(el('summary',{},'Other planned closures that day ('+other.length+')'));other.forEach(w=>d.append(el('p',{className:'wk'},w.t)));box.append(d)}
   if(box.childNodes.length)rout.insertBefore(box,rout.children[1]||null)}
-function setNow(){const n=new Date();$('rd').value=ymd(n);$('rtm').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0')}
-setNow();$('rd').addEventListener('change',go);$('rtm').addEventListener('change',go);$('rnow').onclick=()=>{setNow();go()};
+function setNow(){const n=new Date();$('rd').value=ymd(n);$('rtm').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');syncT()}
+function syncT(){const rh=$('rh'),rm=$('rmi');if(!rh.options.length){for(let i=0;i<24;i++)rh.append(new Option(String(i).padStart(2,'0')));for(let i=0;i<60;i+=5)rm.append(new Option(String(i).padStart(2,'0')))}
+  const [h,m]=($('rtm').value||'09:00').split(':');rh.value=h;const mm=String(Math.floor(+m/5)*5).padStart(2,'0');if(![...rm.options].some(o=>o.value===m))rm.querySelectorAll('[data-x]').forEach(o=>o.remove());
+  if(![...rm.options].some(o=>o.value===m)){const o=new Option(m);o.dataset.x=1;rm.insertBefore(o,[...rm.options].find(x=>+x.value>+m)||null)}rm.value=m}
+function fromSel(){$('rtm').value=$('rh').value+':'+$('rmi').value;go()}
+setNow();$('rd').addEventListener('change',go);$('rh').addEventListener('change',fromSel);$('rmi').addEventListener('change',fromSel);$('rnow').onclick=()=>{setNow();go()};
 
 // ---------- offline + install ----------
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -406,7 +411,7 @@ function shareRow(r){const txt=routeText(r),row=el('div',{className:'shr'});
   row.append(b);return row}
 // open a shared route from the link
 (()=>{try{const p=new URLSearchParams(location.search),f=p.get('from'),to=p.get('to');if(!f||!to||!S[f]||!S[to])return;
-  setTimeout(()=>{openRoute(S[f],S[to]);const d=p.get('d'),t=p.get('t');if(/^\d{4}-\d\d-\d\d$/.test(d||''))$('rd').value=d;if(/^\d\d:\d\d$/.test(t||''))$('rtm').value=t;go()},50)}catch(e){}})();
+  setTimeout(()=>{openRoute(S[f],S[to]);const d=p.get('d'),t=p.get('t');if(/^\d{4}-\d\d-\d\d$/.test(d||''))$('rd').value=d;if(/^\d\d:\d\d$/.test(t||''))$('rtm').value=t;syncT();go()},50)}catch(e){}})();
 }
 </script>
 </body></html>
