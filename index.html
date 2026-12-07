@@ -82,6 +82,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rp.min #rout,.rp.min .rin{display:none}
 .cbtn{display:flex;gap:8px;margin-top:10px}.cbtn button{flex:1;min-height:40px;font-size:14px}
 .dock button{padding:0 12px}
+#setb{border:0;background:transparent;min-width:40px;padding:0;font-size:20px;color:var(--mute)}
+.sset p{font-size:14px;margin:6px 0}.sset b{font-size:16px}#rds.ok{color:#0b6b35;font-weight:600}#rds.bad{color:#b3261e;font-weight:600}
+.lrow.late b{color:#b3261e}.lrow .st{font-weight:700}.lrow .st.bad{color:#b3261e}.lrow .st.ok{color:#0b6b35}
 .lsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#e8f6ee;color:#0b3d22;border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:15px;font-weight:600}.lsum .note{color:#0b3d22;font-weight:500}
 .ldot{width:9px;height:9px;border-radius:50%;background:#00a651;flex:none;box-shadow:0 0 0 3px rgba(0,166,81,.2)}
 .lup{margin-left:auto;min-height:32px;padding:0 12px;font-size:13px;border-radius:999px}
@@ -125,7 +128,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .svc summary{font-size:14px;cursor:pointer;min-height:32px;display:flex;align-items:center}
 </style>
 <canvas id="map" aria-label="London Underground map"></canvas>
-<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, lines or places" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button></div><div id="sug" role="listbox"></div></div>
+<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, lines or places" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div></div>
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><p id="cdesc"></p><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><button id="atog" class="atog">★ Attractions on map: On</button><button id="etog" class="atog">🍴 Restaurants on map: On</button><button id="stog" class="atog">🚆 SWR trains: On</button><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
@@ -135,6 +138,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <form id="nf" class="nrow"><input id="npc" placeholder="Postcode, e.g. SW1A 1AA" autocomplete="postal-code" autocapitalize="characters" enterkeyhint="search" aria-label="Postcode"><button id="ngo" type="submit">Find</button></form>
 <button id="nloc" class="nloc">Use my location</button><div id="nout"></div></div>
 <div class="np" id="wp2"><div class="rh"><h3 id="wt">Walking directions</h3><button id="wx" aria-label="Close walking directions">Close</button></div><div id="wout"></div></div>
+<div class="np" id="sp"><div class="rh"><h3>Settings</h3><button id="spx" aria-label="Close settings">Close</button></div>
+<div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
+<form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
+<div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -638,8 +646,10 @@ async function liveFor(r){clearTimeout(LTIMER);const tok=++LT,T=when(),now=Date.
   for(let i=0;i<r.legs.length;i++){if(tok!==LT)return;const g=r.legs[i],lv=rout.querySelector('.live[data-i="'+i+'"]');if(!lv)return;lv.replaceChildren();
     const start=S[g.stops[0]],end=S[g.stops[g.stops.length-1]],mins=legMins(g);
     if(i)ready=new Date(ready.getTime()+3*60000);
-    if(g.line>=22){const crs=start.c;if(crs)lv.append(el('a',{className:'nrl',href:'https://www.nationalrail.co.uk/live-trains/departures/'+crs+'/'+(end.c?end.c+'/':''),target:'_blank',rel:'noopener'},'Live SWR departures from '+start.n+' ↗'));
-      lv.append(el('div',{className:'lnote'},'Live SWR times aren’t available in the app; timings after this use the typical journey time.'));ready=new Date(ready.getTime()+mins*60000);continue}
+    if(g.line>=22){const crs=start.c,link=()=>{if(crs)lv.append(el('a',{className:'nrl',href:'https://www.nationalrail.co.uk/live-trains/departures/'+crs+'/'+(end.c?end.c+'/':''),target:'_blank',rel:'noopener'},'National Rail live board for '+start.n+' ↗'))};
+      if(rdKey()&&ready.getTime()-Date.now()<=60*60000){try{const res=await swrLive(g,ready,lv);if(tok!==LT)return;if(res){anyLive=true;if(!first)first=res.dep;ready=res.arr;continue}}catch(e){if(tok!==LT)return;lv.append(el('div',{className:'lnote'},/401|403/.test(e.message)?'Your rail data key was rejected; check it in Settings.':'Couldn’t get live SWR times right now.'))}}
+      else if(!rdKey())lv.append(el('div',{className:'lnote'},'Add your Rail Data key in ⚙ Settings to see live SWR times here.'));
+      link();ready=new Date(ready.getTime()+mins*60000);continue}
     const nap=start.t&&start.t[g.line],lid=TFLID[g.line];if(!nap||!lid){ready=new Date(ready.getTime()+mins*60000);continue}
     if(ready.getTime()-Date.now()>25*60000){lv.append(el('div',{className:'lnote'},'You’ll reach '+start.n+' about '+hm(ready)+'. Live times for this train show nearer the time.'));ready=new Date(ready.getTime()+mins*60000);continue}
     let preds;try{preds=await tfl('/Line/'+lid+'/Arrivals/'+nap)}catch(e){failed=true;break}
@@ -660,6 +670,38 @@ async function liveFor(r){clearTimeout(LTIMER);const tok=++LT,T=when(),now=Date.
   if(anyLive){lsum.append(el('span',{className:'ldot'}),el('span',{},'Live: '+(first?'next train '+hm(first)+' · ':'')+'arrive about '+hm(ready)));
     const up=el('button',{className:'lup'},'Update');up.onclick=()=>liveFor(r);lsum.append(up);LTIMER=setTimeout(()=>{if(route===r&&rp.style.display==='block')liveFor(r)},60000)}
   else lsum.append(el('span',{className:'note'},'No live times for this route right now; times shown are typical.'))}
+
+// ---------- settings: Rail Data Marketplace key for live SWR ----------
+const RDB=['1010-live-departure-board-dep1_2','1010-live-departure-board-dep'];
+const rdKey=()=>{try{return localStorage.getItem('rdmKey')||''}catch(e){return ''}};
+async function rdm(path){const k=rdKey();if(!k)throw new Error('nokey');let pref;try{pref=localStorage.getItem('rdmBase')}catch(e){}
+  const bases=pref?[pref,...RDB.filter(b=>b!==pref)]:RDB;let last=0;
+  for(const b of bases){const r=await fetch('https://api1.raildata.org.uk/'+b+'/LDBWS/api/20220120/'+path,{headers:{'x-apikey':k}});
+    if(r.ok){try{localStorage.setItem('rdmBase',b)}catch(e){}return r.json()}last=r.status;if(r.status!==401&&r.status!==403&&r.status!==404)break}
+  throw new Error('rdm '+last)}
+function showKeyState(msg,cls){const k=rdKey(),s=$('rds');s.className='note'+(cls?' '+cls:'');s.textContent=msg||(k?'Key saved on this phone (ends …'+k.slice(-4)+').':'No key saved.')}
+$('setb').onclick=()=>{closeUI();closeWalk();np.style.display='none';rp.style.display='none';$('sp').style.display='block';document.querySelector('.top').style.display='none';$('rdk').value='';showKeyState()};
+$('spx').onclick=()=>{$('sp').style.display='none';document.querySelector('.top').style.display=''};
+$('rdf').addEventListener('submit',e=>{e.preventDefault();const v=$('rdk').value.trim();if(!v){showKeyState('Paste a key first.','bad');return}
+  try{localStorage.setItem('rdmKey',v);localStorage.removeItem('rdmBase')}catch(err){showKeyState('Couldn’t save on this phone.','bad');return}$('rdk').value='';showKeyState('Saved. Tap Test to check it works.','ok')});
+$('rdr').onclick=()=>{try{localStorage.removeItem('rdmKey');localStorage.removeItem('rdmBase')}catch(e){}showKeyState('Key removed.')};
+$('rdt').onclick=async()=>{if(!rdKey()){showKeyState('Save a key first.','bad');return}showKeyState('Testing with Woking departures…');
+  try{const j=await rdm('GetDepBoardWithDetails/WOK?numRows=3');const n=(j.trainServices||[]).length;showKeyState('It works: '+n+' upcoming train'+(n===1?'':'s')+' from Woking found.','ok')}
+  catch(e){showKeyState(/401|403/.test(e.message)?'The key was rejected. Check you copied the Consumer key for “Live Departure Board” and that your subscription is approved.':navigator.onLine===false?'You’re offline.':'Couldn’t reach the rail data service ('+e.message+').','bad')}};
+// parse "HH:MM" on the service day nearest to ref
+function nrTime(hhmm,ref){if(!/^\d\d:\d\d$/.test(hhmm||''))return null;const [h,m]=hhmm.split(':').map(Number),d=new Date(ref);d.setHours(h,m,0,0);if(d-ref<-6*3600000)d.setDate(d.getDate()+1);else if(d-ref>18*3600000)d.setDate(d.getDate()-1);return d}
+async function swrLive(g,ready,lv){const start=S[g.stops[0]],end=S[g.stops[g.stops.length-1]];if(!start.c||!end.c)return null;
+  const j=await rdm('GetDepBoardWithDetails/'+start.c+'?numRows=10&filterCrs='+end.c+'&filterType=to');
+  const svc=(j.trainServices||[]).map(s=>{const sd=nrTime(s.std,ready),ed=nrTime(s.etd,ready)||sd;return {s,sd,ed}}).filter(x=>x.sd&&x.ed.getTime()>=ready.getTime()-20000&&!/cancel/i.test(x.s.etd||'')&&!x.s.isCancelled).sort((a,b)=>a.ed-b.ed);
+  const cancelled=(j.trainServices||[]).filter(s=>/cancel/i.test(s.etd||'')||s.isCancelled).length;
+  if(!svc.length){lv.append(el('div',{className:'lnote'},'No live SWR trains found from '+start.n+' to '+end.n+' on the board right now.'));return null}
+  const x=svc[0],s=x.s,dest=(s.destination&&s.destination[0]&&s.destination[0].locationName)||'',late=s.etd&&s.etd!=='On time'&&/\d/.test(s.etd);
+  let arr=null;for(const grp of (s.subsequentCallingPoints||[]))for(const cp of (grp.callingPoint||[]))if(cp.crs===end.c){arr=nrTime(/\d\d:\d\d/.test(cp.et||'')?cp.et:cp.st,x.ed)}
+  const inMin=Math.max(0,Math.round((x.ed-Date.now())/60000)),row=el('div',{className:'lrow'+(late?' late':'')});
+  row.append(el('span',{className:'ldot'}),el('b',{},hm(x.ed)),el('span',{},(inMin?'in '+inMin+' min':'due')+(dest?' · to '+dest:'')+(s.platform?' · Platform '+s.platform:'')));
+  row.append(el('span',{className:'st '+(late||/delay/i.test(s.etd||'')?'bad':'ok')},late?'(was '+s.std+')':s.etd==='On time'?'On time':s.etd||''));lv.append(row);
+  const more=svc.slice(1,3).map(y=>hm(y.ed));lv.append(el('div',{className:'lnote'},(more.length?'Then '+more.join(', ')+' · ':'')+(arr?'arrive '+end.n+' '+hm(arr):'arrival time not given')+(cancelled?' · '+cancelled+' cancelled':'')));
+  return {dep:x.ed,arr:arr||new Date(x.ed.getTime()+legMins(g)*60000)}}
 }
 </script>
 </body></html>
