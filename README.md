@@ -4,6 +4,7 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 
 - Search any station or line
 - Plan a route for a chosen date and time, with platform direction, changes and journey time
+- Live next-train times from TfL (Tube, DLR, Overground, Elizabeth line) for journeys leaving within 30 minutes; links to National Rail live boards for SWR
 - Takes account of weekend and night services, Christmas, planned engineering works (to 10 Jan 2027) and strikes
 - 100+ London attractions on the map with photos and descriptions from Wikipedia, searchable, with nearest stations
 - South Western Railway lines (main line to Woking, Guildford and Basingstoke, suburban, Windsor and Reading lines), which can be turned off
