@@ -45,7 +45,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .dock{position:fixed;left:0;right:0;bottom:0;padding:0 12px max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;z-index:5}
 .dock button{box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #wp{background:var(--acc);color:#fff;border-color:var(--acc)}
-#lines{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:6;display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#lines{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:6;display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-height:44vh;overflow:auto}
+#lines.has #lc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}#lines.has #lc .chip{flex:none}
+.lsh{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 2px}.lsh b{font-size:18px}.lsh span{font-size:13px;color:var(--mute)}
+.lgh{font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 2px}
+.lst{list-style:none;margin:0;padding:0 0 0 10px;border-left:5px solid var(--c)}
+.lst button{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;border:0;border-radius:8px;background:transparent;text-align:left;font-weight:500;padding:0 6px}
+.lst button:active{background:var(--line)}.lst .dots{margin-left:auto}
+
 #lines .chips .chip{min-height:40px}
 .sel{outline:3px solid var(--ink);outline-offset:2px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:10;display:none;align-items:center;justify-content:center;padding:16px}
@@ -97,7 +104,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <canvas id="map" aria-label="London Underground map"></canvas>
 <div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations or lines" autocomplete="off" aria-label="Search stations or lines"><button id="clr" aria-label="Clear search">×</button></div><div id="sug" role="listbox"></div></div>
 <div class="card" id="card"><h2 id="cn"></h2><div class="meta" id="cm"></div><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
-<div id="lines"><div class="chips" id="lc"></div></div>
+<div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
 <div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
 <div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><div class="tsel"><select id="rh" aria-label="Hour"></select><b>:</b><select id="rmi" aria-label="Minutes"></select></div><input type="hidden" id="rtm" value="09:00"></label><button id="rnow">Now</button></div><div class="rwl" id="rwl"></div><div id="rout"></div></div>
@@ -164,14 +171,14 @@ function draw(c,w,h,v,o){
     c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=p.st;c.fill();c.lineWidth=inter?Math.max(2*k,lw*.42):Math.max(1.2*k,lw*.32);c.strokeStyle=inter?p.ring:colorOf(s.l[0],p);c.stroke();
     if(on)pts.push({s,x,y,inter});}
   c.globalAlpha=1;
-  if(o.labels){const fs=Math.round((v.s/k>6?14:v.s/k>3.5?13:12)*k),boxes=[];c.font=`650 ${fs}px Archivo, system-ui, sans-serif`;c.textBaseline='middle';
+  if(o.labels){const lineMode=active&&!o.route,fs=Math.round((lineMode&&v.s/k<6?11:v.s/k>6?14:v.s/k>3.5?13:12)*k),boxes=[];c.font=`650 ${fs}px Archivo, system-ui, sans-serif`;c.textBaseline='middle';
     const show=v.s/k>2.4||active||o.route;if(o.sel){const sx=X(o.sel),sy=Y(o.sel);boxes.push([sx-110*k,sy-lw*2.6-fs*2.6,sx+110*k,sy+lw*2.6])}
     if(show){pts.sort((a,b)=>(o.route?o.route.ends.has(b.s.id)-o.route.ends.has(a.s.id):0)||b.inter-a.inter||b.s.l.length-a.s.l.length);
       const dots=pts.map(q=>[q.x-lw,q.y-lw,q.x+lw,q.y+lw]),hit=(bx,arr)=>arr.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3]));
       for(const q of pts){if(o.sel&&q.s===o.sel)continue;if(!q.inter&&v.s/k<3.2&&!active&&!o.route)continue;const t=q.s.n,tw=c.measureText(t).width,g=lw*1.4+4*k;
         const cand=[[q.x+g,q.y],[q.x-g-tw,q.y],[q.x-tw/2,q.y-g-fs*.3],[q.x-tw/2,q.y+g+fs*.3]];let put=null;
         for(const [x,y] of cand){const bx=[x-2*k,y-fs*.62,x+tw+2*k,y+fs*.62];if(bx[0]<4||bx[2]>w-4||bx[1]<0||bx[3]>h)continue;
-          if(hit(bx,boxes)||hit(bx,dots.filter((d,i)=>pts[i]!==q)))continue;put=[x,y,bx];break}
+          if(hit(bx,boxes)||(!lineMode&&hit(bx,dots.filter((d,i)=>pts[i]!==q))))continue;put=[x,y,bx];break}
         if(!put)continue;boxes.push(put[2]);c.lineWidth=4*k;c.strokeStyle=p.halo;c.strokeText(t,put[0],put[1]);c.fillStyle=p.txt;c.fillText(t,put[0],put[1]);}}}
   if(o.sel){const s=o.sel,x=X(s),y=Y(s);c.beginPath();c.arc(x,y,lw*2.6,0,7);c.lineWidth=3*k;c.strokeStyle='#dc241f';c.stroke();
     const fs=15*k;c.font=`800 ${fs}px Archivo, system-ui, sans-serif`;const tw=c.measureText(s.n).width,pw=tw+20*k,ph=fs+14*k;
@@ -217,7 +224,7 @@ function select(s,zoom=true){sel=s;card.style.display='block';$('cn').textConten
   if(zoom)fly({x:s.x,y:s.y+20/Math.max(view.s,9),s:Math.max(view.s,9)});req()}
 function setLine(l){active=l;document.querySelectorAll('#lc .chip').forEach(b=>b.classList.toggle('sel',b.dataset.l===l));
   if(l){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const id in S){const s=S[id];if(s.l.includes(+l)){x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)}}
-    if(!sel)fly({x:(x0+x1)/2,y:(y0+y1)/2,s:clamp(Math.min(W*.85/(x1-x0||1),H*.6/(y1-y0||1)))})}req()}
+    lineList(l);if(!sel)fitBox(x0,x1,y0,y1)}else lineList(null);req()}
 function closeUI(){sug.style.display='none';$('lines').style.display='none'}
 q.addEventListener('input',()=>{const t=norm(q.value);sug.replaceChildren();if(!t){sug.style.display='none';return}
   const ln=lineOrder.filter(l=>norm(L[l].n).includes(t)).slice(0,3);
@@ -412,6 +419,31 @@ function shareRow(r){const txt=routeText(r),row=el('div',{className:'shr'});
 // open a shared route from the link
 (()=>{try{const p=new URLSearchParams(location.search),f=p.get('from'),to=p.get('to');if(!f||!to||!S[f]||!S[to])return;
   setTimeout(()=>{openRoute(S[f],S[to]);const d=p.get('d'),t=p.get('t');if(/^\d{4}-\d\d-\d\d$/.test(d||''))$('rd').value=d;if(/^\d\d:\d\d$/.test(t||''))$('rtm').value=t;syncT();go()},50)}catch(e){}})();
+
+// ---------- station list for a line ----------
+function fitBox(x0,x1,y0,y1){const lp=$('lines'),ph=lp.style.display==='block'?lp.offsetHeight+86:90,top=70,avail=Math.max(140,H-top-ph);
+  const sc=clamp(Math.min((W-120)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2+((ph-top)/2)/sc,s:sc})}
+function lineGroups(l){const ids=Object.keys(S).filter(k=>S[k].l.includes(+l)),nb=k=>(ADJ[k]||[]).filter(e=>e.l==l).map(e=>String(e.to));
+  const bfs=(src,stop)=>{const pv={[src]:null},q=[src];while(q.length){const c=q.shift();if(stop&&stop(c)&&c!==src)return {pv,hit:c};for(const n of nb(c))if(!(n in pv)){pv[n]=c;q.push(n)}}return {pv}};
+  const path=(pv,e)=>{const o=[];for(let c=e;c!=null;c=pv[c])o.push(c);return o.reverse()};
+  let ends=ids.filter(k=>nb(k).length===1);if(ends.length<2)ends=ids.slice(0,1);
+  let best=[ids[0]];for(const a of ends){const {pv}=bfs(a);for(const b of ends)if(b in pv){const p=path(pv,b);if(p.length>best.length)best=p}}
+  const f0=S[best[0]],f1=S[best[best.length-1]];if(NS.includes(+l)?f0.y>f1.y:f0.x>f1.x)best.reverse();
+  const groups=[{t:S[best[0]].n+' – '+S[best[best.length-1]].n,s:best}],done=new Set(best);
+  for(const e of ends.filter(k=>!done.has(k))){const {pv,hit}=bfs(e,c=>done.has(c));if(!hit)continue;const p=path(pv,hit).reverse().slice(1);p.forEach(k=>done.add(k));groups.push({t:'Branch from '+S[hit].n+' to '+S[e].n,s:p})}
+  const walk=(st,ok)=>{const o=[st],seen=new Set([st]);let c=st;for(;;){const n=nb(c).find(x=>ok(x)&&!seen.has(x));if(!n)break;o.push(n);seen.add(n);c=n}return o};
+  if(ends.length<2){const st=ids.reduce((a,b)=>S[a].x<S[b].x?a:b);const o=walk(st,()=>true);groups[0]={t:'Loop from '+S[st].n,s:o};o.forEach(k=>done.add(k))}
+  for(;;){const rest=ids.filter(k=>!done.has(k));if(!rest.length)break;const st=rest.find(k=>nb(k).some(x=>done.has(x)))||rest[0];const o=walk(st,x=>!done.has(x));o.forEach(k=>done.add(k));
+    const a=nb(o[0]).find(x=>done.has(x)&&!o.includes(x)),z=nb(o[o.length-1]).find(x=>done.has(x)&&!o.includes(x)&&x!==a);
+    groups.push({t:a&&z?'Also between '+S[a].n+' and '+S[z].n:a?'Also from '+S[a].n:'Also on this line',s:o})}
+  return {groups,n:ids.length}}
+function lineList(l){const box=$('lst'),lp=$('lines');box.replaceChildren();lp.classList.toggle('has',!!l);if(!l)return;
+  const {groups,n}=lineGroups(l),c=L[l].c==='#231f20'?'#555':L[l].c,h=el('div',{className:'lsh'});h.append(el('b',{},lname(+l)),el('span',{},n+' stations'));box.append(h);
+  for(const g of groups){if(groups.length>1)box.append(el('div',{className:'lgh'},g.t));const ol=el('ol',{className:'lst'});ol.style.setProperty('--c',c);
+    for(const k of g.s){const s=S[k],b=el('button');b.append(el('span',{},s.n));const others=s.l.filter(x=>x!=l);if(others.length){const d=el('span',{className:'dots'});others.forEach(x=>{const i=el('i');i.style.background=L[x].c;d.append(i)});b.append(d)}
+      b.onclick=()=>{lp.style.display='none';select(s)};const li=el('li');li.append(b);ol.append(li)}
+    box.append(ol)}
+  box.parentElement.scrollTop=0}
 }
 </script>
 </body></html>
