@@ -87,6 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .nrow button{background:var(--acc);color:#fff;border-color:var(--acc)}.nloc{width:100%;margin-top:6px}
 .nst{border-top:1px solid var(--line);padding:10px 0}.nst:first-of-type{border-top:0}.nsh{display:flex;align-items:baseline;gap:8px}.nsh b{font-size:17px}.nsh span{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
 .nst .chips{margin:6px 0}.nst .chip{min-height:30px;font-size:13px;padding:0 10px}.nbt{display:flex;gap:6px}.nbt button{flex:1;min-height:38px;font-size:14px;padding:0 6px}
+.lhelp{margin-top:10px;padding:12px;border-radius:12px;background:#fff4e5;color:#3a2a10;font-size:15px}.lhelp b{font-size:16px}.lhelp p{margin:6px 0}.lhelp ol{margin:6px 0 10px;padding-left:20px}.lhelp li{margin:4px 0}.lhelp .note{color:#6b5a3a}.lhelp .cb{min-height:44px;padding:0 18px;background:var(--acc);color:#fff;border-color:var(--acc)}.nrow input::placeholder{text-transform:none}
 .nhd{font-size:14px;color:var(--mute);margin:10px 0 2px}
 .tsel{display:flex;align-items:center;gap:2px;height:28px}.tsel b{font-weight:600}.tsel select{border:0;background:transparent;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;padding:0 2px;height:28px;cursor:pointer}
 .shr{display:flex;gap:8px;margin:2px 0 8px}.shr a,.shr button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none}
@@ -481,9 +482,18 @@ $('nf').addEventListener('submit',async e=>{e.preventDefault();const raw=$('npc'
     const j=await r.json(),res=j.result;if(!res||res.latitude==null){nearMsg('No location is recorded for '+raw+'.');return}
     showNear(res.latitude,res.longitude,full?(res.postcode||raw):raw+' (area centre)')}
   catch(err){nearMsg(navigator.onLine===false?'You’re offline. Postcode search needs a connection; “Use my location” may still work.':'Couldn’t reach the postcode service from here. In the installed Tube Routes app this works with a connection.')}});
-$('nloc').onclick=()=>{if(!navigator.geolocation){nearMsg('Location isn’t available on this device.');return}nearMsg('Finding your location…');
+function locHelp(kind){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),and=/android/i.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const box=el('div',{className:'lhelp'});box.append(el('b',{},kind===1?'Location is turned off for Tube Routes':'Your phone couldn’t find your location'));
+  box.append(el('p',{},'Web apps can’t open your phone’s settings for you, so here’s where to go:'));
+  const steps=ios?['Open the Settings app → Privacy & Security → Location Services, and make sure it’s on.','In the same list, tap Safari Websites (or Settings → Apps → Safari → Location) and choose “While Using the App” or “Ask Next Time”.','Come back here and tap Try again, then choose Allow.']
+   :and?['Swipe down from the top of the screen and turn on Location.',inst?'Press and hold the Tube Routes icon → App info → Permissions → Location → Allow.':'In Chrome, tap ⋮ → Settings → Site settings → Location, find computab0y.github.io and set it to Allow.','Come back here and tap Try again.']
+   :['Turn on location for your device and allow it for this site in your browser’s settings.','Then tap Try again.'];
+  const ol=el('ol');steps.forEach(t=>ol.append(el('li',{},t)));box.append(ol);
+  const again=el('button',{className:'cb pri'},'Try again');again.onclick=findMe;box.append(again,el('p',{className:'note'},'Or type a postcode above instead.'));nout.replaceChildren(box)}
+function findMe(){if(!navigator.geolocation){nearMsg('Location isn’t available on this device. Type a postcode instead.');return}nearMsg('Finding your location…');
   navigator.geolocation.getCurrentPosition(p=>showNear(p.coords.latitude,p.coords.longitude,'your location'),
-    e=>nearMsg(e.code===1?'Location permission was declined. Allow location for Tube Routes in your phone’s settings, or type a postcode.':'Couldn’t get your location. Type a postcode instead.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+    e=>{if(e.code===3){nearMsg('Finding your location took too long. Try again, or type a postcode.');return}locHelp(e.code)},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+$('nloc').onclick=async()=>{try{const st=await navigator.permissions.query({name:'geolocation'});if(st.state==='denied'){locHelp(1);return}}catch(e){}findMe()};
 $('nb').onclick=openNear;$('nx').onclick=closeNear;
 }
 </script>
