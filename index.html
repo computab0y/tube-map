@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Tube Routes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Tube Routes">
 <title>Tube Routes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -13,8 +13,8 @@
    PICTURE: the whole network, geographic, filling the screen.
    COLOUR and TYPE: deep navy night, the lines' own colours, white signage; Archivo.
    LAYOUT: map edge to edge, search floats top, actions dock at bottom. */
-:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#0b1020);--ink:light-dark(#14171f,#f2f4f8);--panel:light-dark(#ffffff,#161d33);--line:light-dark(#d9d6cf,#2a3352);--mute:light-dark(#5e6370,#9aa3bb);--acc:#dc241f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#ffffff,#ffffff);--ink:light-dark(#14171f,#f2f4f8);--panel:light-dark(#ffffff,#161d33);--line:light-dark(#d9d6cf,#2a3352);--mute:light-dark(#5e6370,#9aa3bb);--acc:#dc241f}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
@@ -124,7 +124,7 @@ const RIVP=RIV.map(([la,lo])=>proj(la,lo));const rnd=i=>{const x=Math.sin(i*12.9
 const lineOrder=Object.keys(L).sort((a,b)=>L[a].n.localeCompare(L[b].n));
 const PAL={night:{bg:'#0b1020',st:'#ffffff',ring:'#0b1020',txt:'#e9edf6',halo:'rgba(11,16,32,.85)',dim:.14,river:'rgba(90,140,200,.16)'},
            paper:{bg:'#f1ebdd',st:'#fffdf7',ring:'#2a2620',txt:'#2a2620',halo:'rgba(241,235,221,.92)',dim:.2,river:'rgba(120,160,190,.28)',grain:1},
-           day:{bg:'#f6f4ef',st:'#ffffff',ring:'#14171f',txt:'#14171f',halo:'rgba(246,244,239,.9)',dim:.16,river:'rgba(110,160,210,.22)'}};
+           day:{bg:'#ffffff',st:'#ffffff',ring:'#14171f',txt:'#14171f',halo:'rgba(255,255,255,.92)',dim:.16,river:'rgba(110,160,210,.22)'}};
 const cv=document.getElementById('map'),ctx=cv.getContext('2d');
 let view={x:-25,y:-5,s:3},sel=null,active=null,route=null,W=0,H=0,dpr=1;
 const dark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
@@ -179,7 +179,7 @@ function draw(c,w,h,v,o){
     ls.forEach((l,i)=>{const x=24*k+(i%cols)*colW,y=y0+Math.floor(i/cols)*rowH+rowH/2-4*k;c.fillStyle=colorOf(l,p);const sw=cols>2?16*k:26*k;rr(c,x,y-3*k,sw,6*k,3*k);c.fill();c.fillStyle=p.txt;c.fillText(cols>2?({6:'H’smith & City',21:'Cable car'})[l]||L[l].n:L[l].n,x+sw+6*k,y)});}
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:dark()?'night':'day',labels:1,sel,route,closed:route?SV.closed:null})})}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null})})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
@@ -228,7 +228,7 @@ $('lc').replaceChildren(...lineOrder.map(l=>{const b=chip(l,()=>{setLine(active=
 $('lb').onclick=()=>{const m=$('lines');m.style.display=m.style.display==='block'?'none':'block';sug.style.display='none'};
 $('fit').onclick=()=>{clearRoute();sel=null;card.style.display='none';q.value='';setLine(null);fly(home())};
 // wallpaper
-let opt={theme:dark()?'night':'day',labels:1,key:1},blob=null;
+let opt={theme:'day',labels:1,key:1},blob=null;
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)};
 function render(){let w=Math.round(screen.width*(devicePixelRatio||1)),h=Math.round(screen.height*(devicePixelRatio||1));if(w>h)[w,h]=[h,w];if(w<1080){h=Math.round(h*1080/w);w=1080}
   const k=w/Math.min(W,H*(w/h)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
