@@ -82,6 +82,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .rp.min #rout,.rp.min .rin{display:none}
 .cbtn{display:flex;gap:8px;margin-top:10px}.cbtn button{flex:1;min-height:40px;font-size:14px}
 .dock button{padding:0 12px}
+.np{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;z-index:7;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:10px 12px;display:none;max-height:62vh;overflow:auto;box-shadow:0 6px 24px rgba(0,0,0,.3);user-select:auto;-webkit-user-select:auto}
+.nrow{display:flex;gap:6px}.nrow input{flex:1;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:16px;background:transparent;text-transform:uppercase}
+.nrow button{background:var(--acc);color:#fff;border-color:var(--acc)}.nloc{width:100%;margin-top:6px}
+.nst{border-top:1px solid var(--line);padding:10px 0}.nst:first-of-type{border-top:0}.nsh{display:flex;align-items:baseline;gap:8px}.nsh b{font-size:17px}.nsh span{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.nst .chips{margin:6px 0}.nst .chip{min-height:30px;font-size:13px;padding:0 10px}.nbt{display:flex;gap:6px}.nbt button{flex:1;min-height:38px;font-size:14px;padding:0 6px}
+.nhd{font-size:14px;color:var(--mute);margin:10px 0 2px}
 .tsel{display:flex;align-items:center;gap:2px;height:28px}.tsel b{font-weight:600}.tsel select{border:0;background:transparent;font-size:16px;color:var(--ink);-webkit-appearance:none;appearance:none;padding:0 2px;height:28px;cursor:pointer}
 .shr{display:flex;gap:8px;margin:2px 0 8px}.shr a,.shr button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;font-weight:700;font-size:15px;text-decoration:none}
 .wa{background:#25d366;color:#0b2e17;border:0}.shr button{background:var(--panel);border:1px solid var(--line);color:var(--ink)}
@@ -105,9 +111,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations or lines" autocomplete="off" aria-label="Search stations or lines"><button id="clr" aria-label="Clear search">×</button></div><div id="sug" role="listbox"></div></div>
 <div class="card" id="card"><h2 id="cn"></h2><div class="meta" id="cm"></div><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
-<div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
+<div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
 <div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
 <div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><div class="tsel"><select id="rh" aria-label="Hour"></select><b>:</b><select id="rmi" aria-label="Minutes"></select></div><input type="hidden" id="rtm" value="09:00"></label><button id="rnow">Now</button></div><div class="rwl" id="rwl"></div><div id="rout"></div></div>
+<div class="np" id="np"><div class="rh"><h3>Nearest stations</h3><button id="nx" aria-label="Close nearest stations">Close</button></div>
+<form id="nf" class="nrow"><input id="npc" placeholder="Postcode, e.g. SW1A 1AA" autocomplete="postal-code" autocapitalize="characters" enterkeyhint="search" aria-label="Postcode"><button id="ngo" type="submit">Find</button></form>
+<button id="nloc" class="nloc">Use my location</button><div id="nout"></div></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -180,6 +189,8 @@ function draw(c,w,h,v,o){
         for(const [x,y] of cand){const bx=[x-2*k,y-fs*.62,x+tw+2*k,y+fs*.62];if(bx[0]<4||bx[2]>w-4||bx[1]<0||bx[3]>h)continue;
           if(hit(bx,boxes)||(!lineMode&&hit(bx,dots.filter((d,i)=>pts[i]!==q))))continue;put=[x,y,bx];break}
         if(!put)continue;boxes.push(put[2]);c.lineWidth=4*k;c.strokeStyle=p.halo;c.strokeText(t,put[0],put[1]);c.fillStyle=p.txt;c.fillText(t,put[0],put[1]);}}}
+  if(o.pin){const [px,py]=proj(o.pin.la,o.pin.lo),x=(px-v.x)*v.s+w/2,y=(py-v.y)*v.s+h/2,r=9*k;c.fillStyle='#dc241f';c.strokeStyle='#fff';c.lineWidth=3*k;
+    c.beginPath();c.arc(x,y-r*1.6,r,Math.PI*0.85,Math.PI*0.15,false);c.lineTo(x,y);c.closePath();c.fill();c.stroke();c.beginPath();c.arc(x,y-r*1.6,r*.38,0,7);c.fillStyle='#fff';c.fill()}
   if(o.sel){const s=o.sel,x=X(s),y=Y(s);c.beginPath();c.arc(x,y,lw*2.6,0,7);c.lineWidth=3*k;c.strokeStyle='#dc241f';c.stroke();
     const fs=15*k;c.font=`800 ${fs}px Archivo, system-ui, sans-serif`;const tw=c.measureText(s.n).width,pw=tw+20*k,ph=fs+14*k;
     let bx=Math.min(Math.max(x-pw/2,6*k),w-pw-6*k),by=y-lw*2.6-ph-6*k;if(by<6*k)by=y+lw*2.6+6*k;
@@ -190,7 +201,7 @@ function draw(c,w,h,v,o){
     ls.forEach((l,i)=>{const x=24*k+(i%cols)*colW,y=y0+Math.floor(i/cols)*rowH+rowH/2-4*k;c.fillStyle=colorOf(l,p);const sw=cols>2?16*k:26*k;rr(c,x,y-3*k,sw,6*k,3*k);c.fill();c.fillStyle=p.txt;c.fillText(cols>2?({6:'H’smith & City',21:'Cable car'})[l]||L[l].n:L[l].n,x+sw+6*k,y)});}
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null})})}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:PIN})})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
@@ -225,7 +236,7 @@ function select(s,zoom=true){sel=s;card.style.display='block';$('cn').textConten
 function setLine(l){active=l;document.querySelectorAll('#lc .chip').forEach(b=>b.classList.toggle('sel',b.dataset.l===l));
   if(l){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const id in S){const s=S[id];if(s.l.includes(+l)){x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)}}
     lineList(l);if(!sel)fitBox(x0,x1,y0,y1)}else lineList(null);req()}
-function closeUI(){sug.style.display='none';$('lines').style.display='none'}
+function closeUI(){sug.style.display='none';$('lines').style.display='none';const n=$('np');if(n)n.style.display='none'}
 q.addEventListener('input',()=>{const t=norm(q.value);sug.replaceChildren();if(!t){sug.style.display='none';return}
   const ln=lineOrder.filter(l=>norm(L[l].n).includes(t)).slice(0,3);
   const st=Object.values(S).filter(s=>s.key.includes(t)).sort((a,b)=>(b.key.startsWith(t)-a.key.startsWith(t))||a.n.localeCompare(b.n)).slice(0,12);
@@ -444,6 +455,36 @@ function lineList(l){const box=$('lst'),lp=$('lines');box.replaceChildren();lp.c
       b.onclick=()=>{lp.style.display='none';select(s)};const li=el('li');li.append(b);ol.append(li)}
     box.append(ol)}
   box.parentElement.scrollTop=0}
+
+// ---------- nearest stations to a postcode or your location ----------
+let PIN=null;const np=$('np'),nout=$('nout');
+function hav(a,b,c,d){const R=6371e3,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function openNear(){closeUI();card.style.display='none';if(route)clearRoute();np.style.display='block';document.querySelector('.top').style.display='none';setTimeout(()=>$('npc').focus(),50)}
+function closeNear(){np.style.display='none';document.querySelector('.top').style.display='';PIN=null;req()}
+function nearMsg(t){nout.replaceChildren(el('p',{className:'note'},t))}
+function showNear(la,lo,label){PIN={la,lo};const list=Object.values(S).map(s=>({s,d:hav(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d).slice(0,6);
+  nout.replaceChildren(el('div',{className:'nhd'},'Closest to '+label));
+  for(const {s,d} of list){const box=el('div',{className:'nst'}),h=el('div',{className:'nsh'}),walk=Math.max(1,Math.round(d*1.3/80));
+    h.append(el('b',{},s.n),el('span',{},(d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1)+' km')+' · ~'+walk+' min walk'));box.append(h);
+    const ch=el('div',{className:'chips'});s.l.forEach(l=>ch.append(chip(l,()=>{closeNear();setLine(String(l))})));box.append(ch);
+    const bt=el('div',{className:'nbt'}),a=el('button',{},'Route from'),b=el('button',{},'Route to'),m=el('button',{},'Show on map');
+    a.onclick=()=>{np.style.display='none';document.querySelector('.top').style.display='';openRoute(s,null)};b.onclick=()=>{np.style.display='none';document.querySelector('.top').style.display='';openRoute(null,s)};
+    m.onclick=()=>{const [px,py]=proj(la,lo);{const sc=Math.max(view.s,10);fly({x:(px+s.x)/2,y:(py+s.y)/2+H*.3/sc,s:sc})}};bt.append(a,b,m);box.append(bt);nout.append(box)}
+  nout.append(el('p',{className:'note'},'Straight-line distance; walking time is an estimate.'));
+  const [px,py]=proj(la,lo),f=list[0].s;{const sc=Math.max(view.s,11);fly({x:(px+f.x)/2,y:(py+f.y)/2+H*.3/sc,s:sc})}}
+$('nf').addEventListener('submit',async e=>{e.preventDefault();const raw=$('npc').value.trim().toUpperCase().replace(/\s+/g,' ');if(!raw)return;
+  const full=/^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(raw),out=/^[A-Z]{1,2}\d[A-Z\d]?$/.test(raw);
+  if(!full&&!out){nearMsg('That doesn’t look like a UK postcode. Try something like SW1A 1AA or just SW1A.');return}
+  nearMsg('Looking up '+raw+'…');$('npc').blur();
+  try{const url='https://api.postcodes.io/'+(full?'postcodes/':'outcodes/')+encodeURIComponent(raw.replace(/\s/g,''));const r=await fetch(url);
+    if(r.status===404){nearMsg('Postcode '+raw+' wasn’t found. Check it and try again.');return}
+    const j=await r.json(),res=j.result;if(!res||res.latitude==null){nearMsg('No location is recorded for '+raw+'.');return}
+    showNear(res.latitude,res.longitude,full?(res.postcode||raw):raw+' (area centre)')}
+  catch(err){nearMsg(navigator.onLine===false?'You’re offline. Postcode search needs a connection; “Use my location” may still work.':'Couldn’t reach the postcode service from here. In the installed Tube Routes app this works with a connection.')}});
+$('nloc').onclick=()=>{if(!navigator.geolocation){nearMsg('Location isn’t available on this device.');return}nearMsg('Finding your location…');
+  navigator.geolocation.getCurrentPosition(p=>showNear(p.coords.latitude,p.coords.longitude,'your location'),
+    e=>nearMsg(e.code===1?'Location permission was declined. Allow location for Tube Routes in your phone’s settings, or type a postcode.':'Couldn’t get your location. Type a postcode instead.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000})};
+$('nb').onclick=openNear;$('nx').onclick=closeNear;
 }
 </script>
 </body></html>
