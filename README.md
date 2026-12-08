@@ -9,7 +9,7 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 - 100+ London attractions on the map with photos and descriptions from Wikipedia, searchable, with nearest stations
 - River boats (RB1, RB4, RB6 and the Woolwich Ferry) with all piers, live boat times and walking links to nearby stations, which can be turned off
 - South Western Railway lines (main line to Woking, Guildford and Basingstoke, suburban, Windsor and Reading lines), which can be turned off
-- 54 popular restaurants (iconic institutions and Time Out's 2026 favourites)
+- 87 popular restaurants (iconic institutions and Time Out's 2026 top 50)
 - Walking directions from any of the 3 nearest stations to an attraction or restaurant (OpenStreetMap routing), with links to Apple and Google Maps
 - Find the nearest stations to a postcode or your location (postcodes via postcodes.io)
 - Works offline once installed
@@ -17,3 +17,16 @@ A searchable London rail map you can install on your phone: all Tube lines, DLR,
 Not live data: always check TfL on the day. Not affiliated with Transport for London. The map layout is original and is not the official Tube map.
 
 Station and line data: based on [nicola/tubemaps](https://github.com/nicola/tubemaps), [oobrien/vis](https://github.com/oobrien/vis) and [davwheat/uk-railway-stations](https://github.com/davwheat/uk-railway-stations) data.
+
+## iPhone widget (Scriptable)
+
+1. Install **Scriptable** (free) from the App Store.
+2. Open `tube-routes-widget.js` in this repository, tap **Raw**, and copy all of it.
+3. In Scriptable tap **+**, paste, and name the script *Tube Routes*. Run it once to preview, or to add your Rail Data key for live SWR trains (stored in Scriptable's Keychain on your phone).
+4. Add a Scriptable widget to your Home Screen, long-press it → **Edit Widget**, choose the *Tube Routes* script, set **When Interacting** to *Run Script*… or leave as is, and type a station name (for example `Bank` or `Woking`) in **Parameter**.
+
+The widget shows live departures and opens Tube Routes at that station when tapped.
+
+## Android shortcuts
+
+Long-press the Tube Routes icon for shortcuts: Plan a route, Nearest stations, Woking live departures and Settings. Links like `?station=Bank` open the app straight to a station.
