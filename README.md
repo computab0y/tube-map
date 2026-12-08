@@ -30,3 +30,13 @@ The widget shows live departures and opens Tube Routes at that station when tapp
 ## Android shortcuts
 
 Long-press the Tube Routes icon for shortcuts: Plan a route, Nearest stations, Woking live departures and Settings. Links like `?station=Bank` open the app straight to a station.
+
+## Home-screen widget (Android)
+
+`board.html` is a compact live departures page sized for a widget:
+
+    https://computab0y.github.io/tube-map/board.html?station=Woking
+
+Options: `station=` (any station name), `rows=` (3–15, default 8), `refresh=` (seconds, default 60).
+Show it on the home screen with a "web page widget" app from the Play Store. SWR trains need your
+Rail Data key, which you type into the page itself; it is stored only on the phone.

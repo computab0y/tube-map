@@ -1,6 +1,6 @@
 // Tube Routes service worker: keeps the app working offline.
-const CACHE = 'tube-routes-v20';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
+const CACHE = 'tube-routes-v21';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png', './board.html', './stations.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -13,8 +13,9 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // The app page: try the network first so updates arrive, fall back to the cached copy offline.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put('./index.html', c)); return r; })
-      .catch(() => caches.match('./index.html')));
+    const page = /\/board\.html$/.test(url.pathname) ? './board.html' : './index.html';
+    e.respondWith(fetch(req).then(r => { if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(page, c)); } return r; })
+      .catch(() => caches.match(page)));
     return;
   }
   // Everything else (icons, fonts): cache first, then network.
