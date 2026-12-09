@@ -140,9 +140,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .fac{font-size:14px;margin:6px 0;line-height:1.5}
 .seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.seg button{flex:1;min-height:36px;font-size:13px;padding:0 6px}.seg button.on{background:#1d1d1f;color:#f5b400;border-color:#1d1d1f}
 .efq{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit;margin-top:4px}
+.blive{margin:6px 0}.bstops{margin:6px 0;padding-left:22px}.bstops li{margin:2px 0}.bst{min-height:34px;width:100%;text-align:left;justify-content:flex-start;font-size:14px;padding:0 8px}
 </style>
 <canvas id="map" aria-label="London Underground map"></canvas>
-<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, lines or places" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
+<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, places or a bus number" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
 <div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
@@ -261,7 +262,7 @@ function draw(c,w,h,v,o){
     ls.forEach((l,i)=>{const x=24*k+(i%cols)*colW,y=y0+Math.floor(i/cols)*rowH+rowH/2-4*k;c.fillStyle=colorOf(l,p);const sw=cols>2?16*k:26*k;rr(c,x,y-3*k,sw,6*k,3*k);c.fill();c.fillStyle=p.txt;c.fillText(cols>2?({6:'H’smith & City',21:'Cable car'})[l]||L[l].n:L[l].n,x+sw+6*k,y)});}
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS});drawBikes()})}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS});drawBus();drawBikes()})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
@@ -283,6 +284,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.002),e.clientX,e.clientY)},{passive:false});
 function pick(px,py){let best=null,bd=22,pl=null;for(const id in S){{const vis=S[id].l.filter(l=>l!==29&&!((!SWRON&&l>=22&&l<=24)||(!BOATS&&l>=25&&l<=28)));if(!vis.length)continue}const s=S[id],d=Math.hypot((s.x-view.x)*view.s+W/2-px,(s.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=s}}
   if((PLACES||EATS)&&!route&&!active&&view.s>2.2)for(const a of ATTR){if(a.k==='r'?(!EATS||view.s<8||!eatOK(a)):!PLACES)continue;const d=Math.hypot((a.x-view.x)*view.s+W/2-px,(a.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;pl=a}}
+  const bs=pickBusStop(px,py,bd);if(bs){busCard(bs);return}
   const pb=pickBike(px,py,bd);if(pb){showBike(pb);return}
   if(pl)showPlace(pl,false);else if(best)select(best,false)}
 let anim=null;function fly(to){const fr={...view},t0=performance.now();anim=to;
@@ -292,7 +294,7 @@ let anim=null;function fly(to){const fr={...view},t0=performance.now();anim=to;
 const $=id=>document.getElementById(id),q=$('q'),sug=$('sug'),card=$('card');
 const el=(t,a={},txt)=>{const n=document.createElement(t);Object.assign(n,a);if(txt!=null)n.textContent=txt;return n};
 function chip(l,cb){const b=el('button',{className:'chip'},L[l].n);const c=L[l].c==='#231f20'?'#3a3d45':L[l].c;b.style.background=c;const [r,g,bb]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));if(r*.299+g*.587+bb*.114>150)b.style.color='#111';b.onclick=cb;return b}
-function select(s,zoom=true){sel=s;PSEL=null;BSEL=null;lastPlace=null;card.style.display='block';pushUI();stationBoard(s);facFor(s);$('cimg').style.display='none';$('cdesc').style.display='none';$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('cn').textContent=s.n;$('cm').textContent=(s.z==='outside'?'Outside fare zones':s.z==='NR'?'National Rail station':s.z==='pier'?'River pier':'Zone '+s.z)+' · '+s.l.length+(s.l.length>1?' lines':' line')+' · tap a line to highlight it';
+function select(s,zoom=true){sel=s;PSEL=null;BSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();stationBoard(s);facFor(s);$('cimg').style.display='none';$('cdesc').style.display='none';$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('cn').textContent=s.n;$('cm').textContent=(s.z==='outside'?'Outside fare zones':s.z==='NR'?'National Rail station':s.z==='pier'?'River pier':'Zone '+s.z)+' · '+s.l.length+(s.l.length>1?' lines':' line')+' · tap a line to highlight it';
   const cl=$('cl');cl.replaceChildren(...s.l.map(l=>chip(l,()=>setLine(active==l?null:String(l)))));
   $('rf').onclick=()=>openRoute(s,null);$('rt').onclick=()=>openRoute(null,s);
   if(zoom)fly({x:s.x,y:s.y+20/Math.max(view.s,9),s:Math.max(view.s,9)});req()}
@@ -302,6 +304,7 @@ function setLine(l){active=l;document.querySelectorAll('#lc .chip').forEach(b=>b
 function closeWalk(){const w=$('wp2');if(w&&w.style.display==='block'){w.style.display='none';WALK=null;document.querySelector('.top').style.display=''}}
 function closeUI(){sug.style.display='none';$('lines').style.display='none';const n=$('np');if(n)n.style.display='none'}
 q.addEventListener('input',()=>{const t=norm(q.value);sug.replaceChildren();if(!t){sug.style.display='none';return}
+  const bm=busMatches(q.value);for(const id of bm){const b=el('button');b.append(el('span',{},'🚌 Bus '+busLabel(id)),el('span',{className:'zn'},'Bus route'));b.onclick=()=>{q.value='Bus '+busLabel(id);busShow(id)};sug.append(b)}
   const ln=lineOrder.filter(l=>norm(L[l].n).includes(t)).slice(0,3);
   const st=Object.values(S).filter(s=>s.key.includes(t)).sort((a,b)=>(b.key.startsWith(t)-a.key.startsWith(t))||a.n.localeCompare(b.n)).slice(0,12);
   for(const l of ln){const b=el('button');b.append(el('span',{},L[l].n+' line'));const d=el('span',{className:'dots'});const i=el('i');i.style.background=L[l].c;d.append(i);b.append(d);b.onclick=()=>{q.value=L[l].n+' line';closeUI();sel=null;card.style.display='none';setLine(l);q.blur()};sug.append(b)}
@@ -309,9 +312,9 @@ q.addEventListener('input',()=>{const t=norm(q.value);sug.replaceChildren();if(!
     b.onclick=()=>{q.value=s.n;closeUI();q.blur();active=null;setLine(null);select(s)};sug.append(b)}
   const at=ATTR.filter(a=>a.key.includes(t)||(a.k==='r'&&norm(a.c).includes(t))).sort((a,b)=>(b.key.startsWith(t)-a.key.startsWith(t))||a.n.localeCompare(b.n)).slice(0,5);
   for(const a of at){const b=el('button');b.append(el('span',{},(a.k==='r'?(/^(Bar|Pub)/.test(a.c)?'🍸 ':'🍴 '):'★ ')+a.n),el('span',{className:'zn'},a.k==='r'?(/^(Bar|Pub)/.test(a.c)?'Bar':/^Themed/.test(a.c)?'Themed restaurant':'Restaurant'):a.c));b.onclick=()=>{q.value=a.n;closeUI();q.blur();setLine(null);if(a.k==='r'){if(!EATS)setEats(true)}else if(!PLACES)setPlaces(true);showPlace(a)};sug.append(b)}
-  if(!ln.length&&!st.length&&!at.length)sug.append(el('button',{disabled:true},'No station matches “'+q.value+'”'));sug.style.display='block'});
+  if(!bm.length&&!ln.length&&!st.length&&!at.length)sug.append(el('button',{disabled:true},'No station matches “'+q.value+'”'));sug.style.display='block'});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=sug.querySelector('button:not([disabled])');if(f)f.click()}if(e.key==='Escape'){closeUI();q.blur()}});
-$('clr').onclick=()=>{PSEL=null;q.value='';closeUI();sel=null;card.style.display='none';setLine(null)};
+$('clr').onclick=()=>{PSEL=null;BUS=null;BUST++;q.value='';closeUI();sel=null;card.style.display='none';setLine(null)};
 $('lc').replaceChildren(...lineOrder.map(l=>{const b=chip(l,()=>{setLine(active===l?null:l)});b.dataset.l=l;return b}),el('button',{className:'chip',style:'background:#666',onclick:()=>setLine(null)},'All lines'));
 $('lb').onclick=()=>{const m=$('lines');m.style.display=m.style.display==='block'?'none':'block';sug.style.display='none'};
 $('fit').onclick=()=>{clearRoute();sel=null;card.style.display='none';q.value='';setLine(null);fly(home())};
@@ -567,7 +570,7 @@ $('nb').onclick=openNear;$('nx').onclick=closeNear;
 
 // ---------- attractions ----------
 function nearestTo(la,lo,n){return Object.values(S).map(s=>({s,d:hav(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d).slice(0,n)}
-function showPlace(a,zoom=true){sel=null;PSEL=a;BSEL=null;lastPlace=a;$('cfac').replaceChildren();card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
+function showPlace(a,zoom=true){sel=null;PSEL=a;BSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=a;$('cfac').replaceChildren();card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
   const nr=nearestTo(a.la,a.lo,3),cl=$('cl');cl.replaceChildren(...nr.map(({s,d})=>{const b=el('button',{className:'chip pchip'},'🚶 '+s.n+' · '+Math.max(1,Math.round(d*1.3/80))+' min');b.onclick=()=>walkTo(s,a);return b}));
   const n0=nr[0].s;$('rf').textContent='Route from nearest';$('rt').textContent='Route to nearest';$('rf').onclick=()=>{PSEL=null;openRoute(n0,null)};$('rt').onclick=()=>{PSEL=null;openRoute(null,n0)};
   placeInfo(a);if(zoom){const sc=Math.max(view.s,a.k==='r'?18:11);fly({x:a.x,y:a.y+H*.33/sc,s:sc})}req()}
@@ -647,7 +650,7 @@ $('wx').onclick=()=>{$('wp2').style.display='none';document.querySelector('.top'
 // ---------- close details: ✕ button and phone Back ----------
 let uiPushed=false,lastPlace=null;
 function pushUI(){if(uiPushed)return;try{history.pushState({tubeUI:1},'');uiPushed=true}catch(e){}}
-function hideCard(){card.style.display='none';sel=null;PSEL=null;req()}
+function hideCard(){card.style.display='none';sel=null;PSEL=null;BUS=null;BUST++;req()}
 function closeDetails(){const w=$('wp2');if(w&&w.style.display==='block'){closeWalk();if(lastPlace){showPlace(lastPlace,false);return true}return true}
   if(card.style.display==='block'){hideCard();return true}return false}
 $('cx').onclick=()=>{hideCard();if(uiPushed){uiPushed=false;try{history.back()}catch(e){}}};
@@ -891,7 +894,7 @@ function drawBikes(){if(!BIKES||route||view.s<13||!BK.list.length)return;const c
   for(const b of BK.list){const x=(b.x-view.x)*view.s+W/2,y=(b.y-view.y)*view.s+H/2;if(x<-12||x>W+12||y<-12||y>H+12)continue;const n=b.bikes+b.eb,on=BSEL===b&&card.style.display==='block';
     c.fillStyle=b.shut?'#9aa0a6':n?'#e30613':'#f3a7ab';rr(c,x-m/2,y-m/2,m,m,m*.25);c.fill();c.strokeStyle=on?'#111':'#fff';c.lineWidth=on?3:1.3;c.stroke();if(view.s>=11){c.fillStyle='#fff';c.fillText(String(n),x,y+.5)}}
   c.restore()}
-function showBike(b){sel=null;PSEL=null;BSEL=b;lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
+function showBike(b){sel=null;PSEL=null;BSEL=b;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
   $('cn').textContent='🚲 '+b.n;$('cm').textContent='Santander Cycles docking station';
   $('cdep').replaceChildren(el('div',{className:'fac'},b.shut?'Closed right now':'🚲 '+b.bikes+' bike'+(b.bikes===1?'':'s')+' · ⚡ '+b.eb+' e-bike'+(b.eb===1?'':'s')+' · 🅿 '+b.sp+' free dock'+(b.sp===1?'':'s')),el('div',{className:'lnote'},'Live from TfL at '+hm(new Date(BK.t))+'. Hire with the Santander Cycles app or at the terminal.'));
   const nr=nearestTo(b.la,b.lo,1)[0].s;$('cl').replaceChildren();$('rf').textContent='Route from nearest';$('rt').textContent='Route to nearest';$('rf').onclick=()=>openRoute(nr,null);$('rt').onclick=()=>openRoute(null,nr);req()}
@@ -918,6 +921,48 @@ async function facFor(s){const box=$('cfac');box.replaceChildren();const id=napO
   if(f.WiFi)it.push('📶 Wi-Fi: '+yn(f.WiFi));if(f['Car park'])it.push('🅿 Car park: '+yn(f['Car park']));if(f['Cash Machines']&&f['Cash Machines']!=='0')it.push('Cash machines: '+f['Cash Machines']);
   await loadLifts();if(sel!==s)return;
   if(it.length)box.append(el('div',{className:'fac'},it.join(' · ')));liftsAt(s).forEach(x=>box.append(el('p',{className:'warn'},'🛗 '+x.message)))}
+
+// ---------- bus routes (search by number) ----------
+const BUSIDS=["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66", "67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "83", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "c1", "c3", "d3", "d6", "d7", "d8", "e1", "e2", "e3", "e5", "e6", "e7", "e8", "e9", "g1", "h2", "h3", "h9", "k1", "k2", "k3", "k4", "k5", "n1", "n2", "n3", "n5", "n7", "n8", "n9", "p4", "p5", "r1", "r2", "r3", "r4", "r5", "r7", "r8", "r9", "s1", "s2", "s3", "s4", "u1", "u2", "u3", "u4", "u5", "u7", "u9", "w3", "w4", "w5", "w6", "w7", "w8", "w9", "100", "101", "102", "103", "104", "105", "106", "107", "108", "109", "110", "111", "112", "113", "114", "115", "116", "117", "119", "120", "121", "122", "123", "124", "125", "126", "127", "128", "129", "130", "131", "132", "133", "134", "135", "136", "137", "138", "139", "140", "141", "142", "143", "144", "145", "146", "147", "148", "149", "150", "151", "152", "153", "154", "155", "156", "157", "158", "159", "160", "161", "162", "163", "164", "165", "166", "167", "169", "170", "171", "172", "173", "174", "175", "176", "177", "178", "179", "180", "181", "182", "183", "184", "185", "186", "187", "188", "189", "190", "191", "192", "193", "194", "195", "196", "198", "199", "200", "201", "202", "203", "204", "205", "206", "207", "208", "209", "210", "211", "212", "213", "214", "215", "216", "217", "218", "219", "220", "221", "222", "223", "224", "225", "227", "228", "229", "230", "231", "232", "233", "234", "235", "236", "237", "238", "240", "241", "242", "243", "244", "245", "246", "247", "248", "249", "250", "251", "252", "253", "254", "255", "256", "257", "258", "259", "260", "261", "262", "263", "264", "265", "266", "267", "268", "269", "270", "272", "273", "274", "275", "276", "277", "278", "279", "280", "281", "282", "284", "285", "286", "287", "288", "289", "290", "291", "292", "293", "294", "295", "296", "297", "298", "299", "300", "301", "303", "304", "306", "307", "308", "309", "310", "312", "313", "314", "315", "316", "317", "318", "319", "320", "321", "322", "323", "324", "325", "327", "328", "329", "330", "331", "333", "335", "336", "337", "339", "341", "343", "344", "345", "346", "350", "352", "353", "354", "355", "356", "357", "358", "359", "360", "362", "363", "364", "365", "366", "367", "368", "370", "371", "372", "375", "376", "377", "378", "379", "380", "381", "382", "383", "384", "385", "386", "388", "389", "390", "393", "394", "395", "396", "397", "398", "399", "401", "403", "404", "405", "406", "407", "410", "411", "412", "413", "415", "417", "418", "419", "422", "423", "424", "425", "427", "428", "430", "432", "433", "434", "436", "439", "440", "444", "450", "452", "453", "456", "460", "462", "463", "464", "465", "466", "467", "468", "469", "470", "473", "474", "476", "481", "482", "483", "484", "485", "486", "487", "488", "490", "491", "492", "493", "496", "498", "499", "601", "602", "603", "606", "608", "612", "613", "616", "617", "618", "621", "624", "625", "626", "627", "628", "629", "631", "632", "633", "634", "635", "638", "639", "640", "642", "643", "645", "646", "649", "650", "651", "652", "653", "655", "656", "657", "658", "660", "661", "662", "663", "664", "665", "667", "669", "670", "671", "672", "674", "675", "677", "678", "679", "681", "683", "684", "685", "686", "687", "688", "689", "690", "695", "696", "697", "698", "699", "969", "a10", "b11", "b12", "b13", "b14", "b15", "b16", "bl1", "c10", "c11", "e10", "e11", "el1", "el2", "el3", "h10", "h11", "h13", "h17", "h18", "h19", "h20", "h22", "h25", "h26", "h28", "h32", "h37", "h98", "n11", "n15", "n18", "n19", "n20", "n21", "n22", "n25", "n26", "n27", "n28", "n29", "n31", "n32", "n33", "n38", "n41", "n44", "n53", "n55", "n63", "n65", "n68", "n72", "n73", "n74", "n83", "n86", "n87", "n89", "n91", "n97", "n98", "p12", "p13", "r10", "r11", "r68", "r70", "scs", "sl1", "sl2", "sl3", "sl4", "sl5", "sl6", "sl7", "sl8", "sl9", "u10", "w11", "w12", "w13", "w14", "w15", "w16", "w19", "n109", "n113", "n118", "n133", "n136", "n137", "n140", "n155", "n171", "n199", "n205", "n207", "n242", "n250", "n253", "n263", "n266", "n277", "n279", "n343", "n381", "n472", "n550", "n551", "sl10", "sl11", "sl12"];
+let BUS=null,BUST=0;
+const busNorm=t=>norm(t).replace(/^(bus|route)\s*/,'').replace(/\s+/g,'');
+function busMatches(t){const k=busNorm(t);if(!k||k.length>5||!/\d/.test(k)&&!BUSIDS.includes(k))return [];const ex=BUSIDS.filter(id=>id===k),pre=BUSIDS.filter(id=>id!==k&&id.startsWith(k));return [...ex,...pre].slice(0,ex.length?3:5)}
+const busLabel=id=>id.toUpperCase();
+async function seq(id,dir){try{return await tfl('/Line/'+encodeURIComponent(id)+'/Route/Sequence/'+dir+'?excludeCrowding=true')}catch(e){return null}}
+async function busShow(id){const tok=++BUST;closeUI();q.blur();setLine(null);sel=null;PSEL=null;BSEL=null;
+  card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';$('cl').replaceChildren();
+  $('cn').textContent='🚌 Bus '+busLabel(id);$('cm').textContent='Loading the route from TfL…';$('cdep').replaceChildren();$('rf').style.display='none';$('rt').style.display='none';
+  const [o,i]=await Promise.all([seq(id,'outbound'),seq(id,'inbound')]);if(tok!==BUST)return;
+  if(!o&&!i){$('cm').textContent='Couldn’t load this route'+(navigator.onLine===false?' (you’re offline).':'. Try again in a moment.');return}
+  const mk=d=>{if(!d)return null;const paths=(d.lineStrings||[]).flatMap(s=>{try{return JSON.parse(s)}catch(e){return []}}).map(seg=>seg.map(([lo,la])=>proj(la,lo)));
+    const or=(d.orderedLineRoutes||[])[0],sp=(d.stopPointSequences||[]).flatMap(x=>x.stopPoint||[]),by={};sp.forEach(s=>by[s.id]=s);
+    const ids=or?or.naptanIds:sp.map(s=>s.id),stops=ids.map(k=>by[k]).filter(Boolean).map(s=>{const [x,y]=proj(s.lat,s.lon);return {id:s.id,n:s.name,l:s.stopLetter||'',la:s.lat,lo:s.lon,x,y}});
+    return {paths,stops,name:or?or.name.replace(/&harr;/g,'↔').replace(/\s+/g,' '):''}};
+  const dirs=[mk(o),mk(i)].filter(d=>d&&d.stops.length);if(!dirs.length){$('cm').textContent='TfL has no stop list for this route.';return}
+  BUS={id,dirs,di:0};const all=dirs.flatMap(d=>d.stops);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
+  busCard();fitBox(x0,x1,y0,y1);req()}
+function busCard(stop){if(!BUS)return;const d=BUS.dirs[BUS.di],a=d.stops[0],z=d.stops[d.stops.length-1];
+  $('cn').textContent='🚌 Bus '+busLabel(BUS.id);$('cm').textContent=(d.name||a.n+' ↔ '+z.n)+' · tap a stop for live times';
+  const box=$('cdep');box.replaceChildren();
+  if(BUS.dirs.length>1){const sg=el('div',{className:'seg'});BUS.dirs.forEach((x,k)=>{const b=el('button',{className:k===BUS.di?'on':''},'Towards '+x.stops[x.stops.length-1].n);b.onclick=()=>{BUS.di=k;busCard();req()};sg.append(b)});box.append(sg)}
+  const live=el('div',{className:'blive'});box.append(live);if(stop)busLive(stop,live);
+  const det=el('details');if(!stop)det.open=false;det.append(el('summary',{},d.stops.length+' stops towards '+z.n));const ol=el('ol',{className:'bstops'});
+  d.stops.forEach(s=>{const li=el('li'),b=el('button',{className:'bst'},s.n+(s.l?' ('+s.l+')':''));b.onclick=()=>{fly({x:s.x,y:s.y+H*.25/Math.max(view.s,16),s:Math.max(view.s,16)});busCard(s)};li.append(b);ol.append(li)});det.append(ol);box.append(det);
+  const hide=el('button',{className:'chip',style:'background:#666'},'Hide bus route');hide.onclick=()=>{BUS=null;hideCard();q.value=''};$('cl').replaceChildren(hide)}
+async function busLive(s,box){box.replaceChildren(el('div',{className:'lnote'},'Checking live times at '+s.n+'…'));
+  let a;try{a=await tfl('/StopPoint/'+s.id+'/Arrivals')}catch(e){box.replaceChildren(el('div',{className:'lnote'},'Couldn’t get live times right now.'));return}
+  if(!BUS)return;const mine=a.filter(x=>x.lineId===BUS.id).sort((p,q)=>p.timeToStation-q.timeToStation).slice(0,4);
+  const row=el('div',{className:'lrow'});row.append(el('span',{className:'ldot'}),el('b',{},s.n+(s.l?' ('+s.l+')':'')));box.replaceChildren(row);
+  if(!mine.length){box.append(el('div',{className:'lnote'},'No '+busLabel(BUS.id)+' buses due here in the next half hour.'));return}
+  box.append(el('div',{className:'lnote'},mine.map(x=>{const m=Math.round(x.timeToStation/60);return (m?m+' min':'due')}).join(', ')+' · towards '+(mine[0].destinationName||mine[0].towards||'')))}
+function drawBus(){if(!BUS)return;const c=ctx,d=BUS.dirs[BUS.di],sx=p=>(p[0]-view.x)*view.s+W/2,sy=p=>(p[1]-view.y)*view.s+H/2;c.save();c.lineCap='round';c.lineJoin='round';
+  for(const [w,col] of [[8,'rgba(255,255,255,.9)'],[4.5,'#dc241f']]){c.strokeStyle=col;c.lineWidth=w;for(const seg of d.paths){c.beginPath();seg.forEach((p,k)=>k?c.lineTo(sx(p),sy(p)):c.moveTo(sx(p),sy(p)));c.stroke()}}
+  const r=view.s>=10?5:3.5;c.font='600 12px system-ui,sans-serif';c.textBaseline='middle';
+  d.stops.forEach((s,k)=>{const x=(s.x-view.x)*view.s+W/2,y=(s.y-view.y)*view.s+H/2;if(x<-20||x>W+20||y<-20||y>H+20)return;const end=k===0||k===d.stops.length-1;
+    c.beginPath();c.arc(x,y,end?r+2:r,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=end?3:2;c.strokeStyle='#dc241f';c.stroke();
+    if(view.s>=22||end){c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(s.n,x+r+4,y);c.fillStyle='#8a1410';c.fillText(s.n,x+r+4,y)}});
+  c.restore()}
+function pickBusStop(px,py,bd){if(!BUS)return null;let best=null;bd=Math.min(bd,18);for(const s of BUS.dirs[BUS.di].stops){const d=Math.hypot((s.x-view.x)*view.s+W/2-px,(s.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=s}}return best}
 }
 </script>
 </body></html>

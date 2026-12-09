@@ -51,3 +51,4 @@ Rail Data key, which you type into the page itself; it is stored only on the pho
 - Santander Cycles docks with live bikes, e-bikes and spaces (Settings).
 - Restaurant and bar filters by type, cuisine or name (Settings).
 - Station facilities (toilets, lifts, Wi-Fi) on station cards.
+- Bus routes: type a bus number (e.g. 38, N38) to see the route and its stops, with live times at each stop.
