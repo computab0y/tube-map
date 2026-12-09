@@ -130,20 +130,32 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .warn{background:#fde8e7;color:#7a1410;border-radius:10px;padding:8px 10px;font-size:14px}
 .sh{font-weight:700}.wk{padding-left:10px;border-left:3px solid #ff5a52}
 .svc summary{font-size:14px;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.lsb{pointer-events:auto;display:block;margin:6px auto 0;box-shadow:0 4px 14px rgba(0,0,0,.15);max-width:560px;width:100%;text-align:left;border-radius:12px;padding:7px 12px;font-size:14px;font-weight:600;background:#e8f6ee;color:#0b3d22;border:1px solid #b9e3c9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lsb[hidden]{display:none}.lsb.bad{background:#fff4e0;color:#6b3d00;border-color:#f3cf8c}
+.lsrow{border-left:5px solid var(--c);padding:4px 10px;margin:8px 0}.lsrow b{display:block}.lsd{color:#b3261e;font-weight:600}
+.sfo{display:flex;align-items:center;gap:8px;margin:8px 0 2px;font-size:14px;font-weight:600}.sfo input{width:20px;height:20px}
+.trips{margin:8px 0}.trow{display:flex;gap:6px;margin:5px 0}.tgo{flex:1;text-align:left;justify-content:flex-start;min-height:40px;font-weight:600}.tx{flex:none;min-width:40px;min-height:40px;padding:0}
+.star{margin-left:8px;min-height:32px;padding:0 10px;font-size:13px}
+.fare,.lby{background:#f2f4f8;border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:15px}.lby{background:#eef3ff}
+.fac{font-size:14px;margin:6px 0;line-height:1.5}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.seg button{flex:1;min-height:36px;font-size:13px;padding:0 6px}.seg button.on{background:#1d1d1f;color:#f5b400;border-color:#1d1d1f}
+.efq{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit;margin-top:4px}
 </style>
 <canvas id="map" aria-label="London Underground map"></canvas>
-<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, lines or places" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div></div>
-<div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
+<div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, lines or places" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
+<div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
 <div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
-<div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><div class="tsel"><select id="rh" aria-label="Hour"></select><b>:</b><select id="rmi" aria-label="Minutes"></select></div><input type="hidden" id="rtm" value="09:00"></label><button id="rnow">Now</button></div><div class="rwl" id="rwl"></div><div id="rout"></div></div>
+<div class="rin"><label><span>From</span><input id="ra" placeholder="Start station" autocomplete="off"></label><button id="swap" aria-label="Swap stations">⇅</button><label><span>To</span><input id="rb" placeholder="End station" autocomplete="off"></label><div id="rsug"></div></div><div class="when"><label><span>Date</span><input type="date" id="rd"></label><label><span>Time</span><div class="tsel"><select id="rh" aria-label="Hour"></select><b>:</b><select id="rmi" aria-label="Minutes"></select></div><input type="hidden" id="rtm" value="09:00"></label><button id="rnow">Now</button></div><label class="sfo"><input type="checkbox" id="rsf"> ♿ Step-free route (lifts and ramps, no stairs)</label><div class="rwl" id="rwl"></div><div id="rout"></div></div>
 <div class="np" id="np"><div class="rh"><h3>Nearest stations</h3><button id="nx" aria-label="Close nearest stations">Close</button></div>
 <form id="nf" class="nrow"><input id="npc" placeholder="Postcode, e.g. SW1A 1AA" autocomplete="postal-code" autocapitalize="characters" enterkeyhint="search" aria-label="Postcode"><button id="ngo" type="submit">Find</button></form>
 <button id="nloc" class="nloc">Use my location</button><div id="nout"></div></div>
+<div class="np" id="lsp"><div class="rh"><h3>Line status</h3><button id="lspx" aria-label="Close line status">Close</button></div><div id="lsout"></div></div>
 <div class="np" id="wp2"><div class="rh"><h3 id="wt">Walking directions</h3><button id="wx" aria-label="Close walking directions">Close</button></div><div id="wout"></div></div>
 <div class="np" id="sp"><div class="rh"><h3>Settings</h3><button id="spx" aria-label="Close settings">Close</button></div>
-<div class="sset"><b>Show on map</b><p>Turn these on or off. Trains and boats you turn off are also left out of routes.</p><button id="atog" class="atog">★ Attractions on map: On</button><button id="etog" class="atog">🍴 Restaurants &amp; bars on map: On</button><button id="stog" class="atog">🚆 SWR trains: On</button><button id="btog" class="atog">⛴ River boats: On</button></div>
+<div class="sset"><b>Show on map</b><p>Turn these on or off. Trains and boats you turn off are also left out of routes.</p><button id="atog" class="atog">★ Attractions on map: On</button><button id="etog" class="atog">🍴 Restaurants &amp; bars on map: On</button><button id="stog" class="atog">🚆 SWR trains: On</button><button id="btog" class="atog">⛴ River boats: On</button><button id="ktog" class="atog">🚲 Santander Cycles docks: Off</button></div>
+<div class="sset"><b>Restaurants &amp; bars filter</b><p>Choose what shows on the map.</p><div class="seg" id="efs"><button data-k="all">All</button><button data-k="food">Restaurants</button><button data-k="bars">Bars &amp; pubs</button><button data-k="themed">Themed</button></div><input id="efq" class="efq" placeholder="Cuisine or name, e.g. Italian, sushi, pizza" autocomplete="off" aria-label="Filter restaurants by cuisine or name"><p class="note" id="efn"></p><p class="note">Opening hours aren’t in the app; the Google Maps link on each restaurant shows them.</p></div>
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p>
@@ -218,7 +230,7 @@ function draw(c,w,h,v,o){
     c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=p.st;c.fill();c.lineWidth=inter?Math.max(2*k,lw*.42):Math.max(1.2*k,lw*.32);c.strokeStyle=inter?p.ring:colorOf(s.l[0],p);c.stroke();
     if(on)pts.push({s,x,y,inter});}
   if((o.places||o.eats)&&!o.route&&!active&&v.s/k>2.2){const m=Math.max(9,Math.min(16,v.s/k*1.1))*k;c.textAlign='center';c.textBaseline='middle';c.font=`700 ${m*.8}px system-ui, sans-serif`;
-    for(const a of ATTR){if(a.k==='r'?(!o.eats||v.s/k<8):!o.places)continue;const x=(a.x-v.x)*v.s+w/2,y=(a.y-v.y)*v.s+h/2;if(x<-20||x>w+20||y<-20||y>h+20)continue;
+    for(const a of ATTR){if(a.k==='r'?(!o.eats||v.s/k<8||!eatOK(a)):!o.places)continue;const x=(a.x-v.x)*v.s+w/2,y=(a.y-v.y)*v.s+h/2;if(x<-20||x>w+20||y<-20||y>h+20)continue;
       if(o.psel===a){c.beginPath();c.arc(x,y,m*1.3,0,7);c.lineWidth=3*k;c.strokeStyle='#dc241f';c.stroke()}
       if(a.k==='r'){c.fillStyle='#c2185b';c.beginPath();c.arc(x,y,m*.52,0,7);c.fill();c.lineWidth=1.5*k;c.strokeStyle='#fff';c.stroke();c.strokeStyle='#fff';c.lineWidth=1.3*k;c.beginPath();c.moveTo(x-m*.16,y-m*.26);c.lineTo(x-m*.16,y+m*.28);c.moveTo(x-m*.26,y-m*.26);c.lineTo(x-m*.26,y-m*.06);c.lineTo(x-m*.06,y-m*.06);c.lineTo(x-m*.06,y-m*.26);c.moveTo(x+m*.18,y+m*.28);c.lineTo(x+m*.18,y-m*.26);c.quadraticCurveTo(x+m*.3,y-m*.1,x+m*.18,y+m*.02);c.stroke();continue}
       c.fillStyle='#1d1d1f';rr(c,x-m/2,y-m/2,m,m,m*.28);c.fill();c.lineWidth=1.5*k;c.strokeStyle='#fff';c.stroke();c.fillStyle='#f5b400';c.fillText('★',x,y+m*.04)}
@@ -234,7 +246,7 @@ function draw(c,w,h,v,o){
           if(hit(bx,boxes)||(!lineMode&&hit(bx,dots.filter((d,i)=>pts[i]!==q))))continue;put=[x,y,bx];break}
         if(!put)continue;boxes.push(put[2]);c.lineWidth=4*k;c.strokeStyle=p.halo;c.strokeText(t,put[0],put[1]);c.fillStyle=p.txt;c.fillText(t,put[0],put[1]);}}
     if((o.places||o.eats)&&!o.route&&!active&&v.s/k>5.5){c.font=`italic 600 ${Math.round(12*k)}px Archivo, system-ui, sans-serif`;c.textBaseline='middle';const m=Math.max(9,Math.min(16,v.s/k*1.1))*k;
-      for(const a of ATTR){if(a.k==='r'?(!o.eats||v.s/k<14):!o.places)continue;const x=(a.x-v.x)*v.s+w/2+m*.8,y=(a.y-v.y)*v.s+h/2,tw=c.measureText(a.n).width,bx=[x-2*k,y-8*k,x+tw+2*k,y+8*k];
+      for(const a of ATTR){if(a.k==='r'?(!o.eats||v.s/k<14||!eatOK(a)):!o.places)continue;const x=(a.x-v.x)*v.s+w/2+m*.8,y=(a.y-v.y)*v.s+h/2,tw=c.measureText(a.n).width,bx=[x-2*k,y-8*k,x+tw+2*k,y+8*k];
         if(bx[2]>w-4||bx[0]<0||bx[1]<0||bx[3]>h)continue;if(boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3])))continue;boxes.push(bx);
         c.lineWidth=4*k;c.strokeStyle=p.halo;c.strokeText(a.n,x,y);c.fillStyle=a.k==='r'?'#8e1245':'#6b4e00';c.fillText(a.n,x,y)}}}
   if(o.pin){const [px,py]=proj(o.pin.la,o.pin.lo),x=(px-v.x)*v.s+w/2,y=(py-v.y)*v.s+h/2,r=9*k;c.fillStyle='#dc241f';c.strokeStyle='#fff';c.lineWidth=3*k;
@@ -249,7 +261,7 @@ function draw(c,w,h,v,o){
     ls.forEach((l,i)=>{const x=24*k+(i%cols)*colW,y=y0+Math.floor(i/cols)*rowH+rowH/2-4*k;c.fillStyle=colorOf(l,p);const sw=cols>2?16*k:26*k;rr(c,x,y-3*k,sw,6*k,3*k);c.fill();c.fillStyle=p.txt;c.fillText(cols>2?({6:'H’smith & City',21:'Cable car'})[l]||L[l].n:L[l].n,x+sw+6*k,y)});}
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})})}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS});drawBikes()})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
@@ -270,7 +282,8 @@ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);last=null;
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*0.002),e.clientX,e.clientY)},{passive:false});
 function pick(px,py){let best=null,bd=22,pl=null;for(const id in S){{const vis=S[id].l.filter(l=>l!==29&&!((!SWRON&&l>=22&&l<=24)||(!BOATS&&l>=25&&l<=28)));if(!vis.length)continue}const s=S[id],d=Math.hypot((s.x-view.x)*view.s+W/2-px,(s.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=s}}
-  if((PLACES||EATS)&&!route&&!active&&view.s>2.2)for(const a of ATTR){if(a.k==='r'?(!EATS||view.s<8):!PLACES)continue;const d=Math.hypot((a.x-view.x)*view.s+W/2-px,(a.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;pl=a}}
+  if((PLACES||EATS)&&!route&&!active&&view.s>2.2)for(const a of ATTR){if(a.k==='r'?(!EATS||view.s<8||!eatOK(a)):!PLACES)continue;const d=Math.hypot((a.x-view.x)*view.s+W/2-px,(a.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;pl=a}}
+  const pb=pickBike(px,py,bd);if(pb){showBike(pb);return}
   if(pl)showPlace(pl,false);else if(best)select(best,false)}
 let anim=null;function fly(to){const fr={...view},t0=performance.now();anim=to;
   const step=t=>{if(anim!==to)return;let u=Math.min(1,(t-t0)/600);if(matchMedia('(prefers-reduced-motion: reduce)').matches)u=1;const e=u<.5?2*u*u:1-(-2*u+2)**2/2;
@@ -279,7 +292,7 @@ let anim=null;function fly(to){const fr={...view},t0=performance.now();anim=to;
 const $=id=>document.getElementById(id),q=$('q'),sug=$('sug'),card=$('card');
 const el=(t,a={},txt)=>{const n=document.createElement(t);Object.assign(n,a);if(txt!=null)n.textContent=txt;return n};
 function chip(l,cb){const b=el('button',{className:'chip'},L[l].n);const c=L[l].c==='#231f20'?'#3a3d45':L[l].c;b.style.background=c;const [r,g,bb]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));if(r*.299+g*.587+bb*.114>150)b.style.color='#111';b.onclick=cb;return b}
-function select(s,zoom=true){sel=s;PSEL=null;lastPlace=null;card.style.display='block';pushUI();stationBoard(s);$('cimg').style.display='none';$('cdesc').style.display='none';$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('cn').textContent=s.n;$('cm').textContent=(s.z==='outside'?'Outside fare zones':s.z==='NR'?'National Rail station':s.z==='pier'?'River pier':'Zone '+s.z)+' · '+s.l.length+(s.l.length>1?' lines':' line')+' · tap a line to highlight it';
+function select(s,zoom=true){sel=s;PSEL=null;BSEL=null;lastPlace=null;card.style.display='block';pushUI();stationBoard(s);facFor(s);$('cimg').style.display='none';$('cdesc').style.display='none';$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('cn').textContent=s.n;$('cm').textContent=(s.z==='outside'?'Outside fare zones':s.z==='NR'?'National Rail station':s.z==='pier'?'River pier':'Zone '+s.z)+' · '+s.l.length+(s.l.length>1?' lines':' line')+' · tap a line to highlight it';
   const cl=$('cl');cl.replaceChildren(...s.l.map(l=>chip(l,()=>setLine(active==l?null:String(l)))));
   $('rf').onclick=()=>openRoute(s,null);$('rt').onclick=()=>openRoute(null,s);
   if(zoom)fly({x:s.x,y:s.y+20/Math.max(view.s,9),s:Math.max(view.s,9)});req()}
@@ -362,10 +375,11 @@ function rsearch(inp){const t=norm(inp.value);rs.replaceChildren();if(!t){rs.sty
 $('swap').onclick=()=>{[rA,rB]=[rB,rA];$('ra').value=rA?rA.n:'';$('rb').value=rB?rB.n:'';go()};
 $('rx').onclick=()=>{clearRoute()};
 $('rmin').onclick=()=>{rp.classList.toggle('min');$('rmin').textContent=rp.classList.contains('min')?'Show steps':'Hide steps'};
-function go(nofly){rout.replaceChildren();SV=service(when());showWhen();if(!rA||!rB){route=null;req();return}
+function go(nofly){rout.replaceChildren();SV=service(when());applyLive(SV);showWhen();if(!rA||!rB){route=null;showTrips();req();return}
   if(rA===rB){rout.append(el('p',{className:'note'},'Pick two different stations.'));route=null;req();return}
   if(SV.none){rout.append(el('p',{className:'warn'},SV.none));route=null;req();return}
   {const hid=l=>(!SWRON&&l>=22&&l<=24)||(!BOATS&&l>=25&&l<=28),only=[rA,rB].find(x=>x.l.filter(l=>l!==29).every(hid));if(only){const bt=only.l.some(l=>l>=25&&l<=28);rout.append(el('p',{className:'warn'},only.n+' is only served by '+(bt?'river boats':'South Western Railway')+', which '+(bt?'are':'is')+' turned off. Turn on “'+(bt?'River boats':'SWR trains')+'” under Lines.'));route=null;req();return}}
+  if(SF){sfGo(nofly);return}
   const r=build(rA.id,rB.id,SV);if(!r){rout.append(el('p',{className:'warn'},'No route on the lines running at this time. '+(SV.night?'The Night Tube only runs on some lines. Try a time after 05:30.':'Too many sections are closed: try another time or check TfL.')));notes(null);route=null;req();return}
   route=r;setLine(null);sel=null;if(!nofly){rp.classList.remove('min');$('rmin').textContent='Hide steps'}
   const ch=r.legs.filter(g=>g.line!==29).length-1;const sum=el('div',{className:'rsum'});sum.append(el('b',{},'About '+r.t+' min'),el('span',{},ch?ch+(ch>1?' changes':' change'):'No changes'));rout.append(sum);
@@ -377,8 +391,8 @@ function go(nofly){rout.replaceChildren();SV=service(when());showWhen();if(!rA||
     const bd=bound(g.stops,g.line),bdg=el('div',{className:'bdir'});bdg.append(el('span',{className:'arw'},({Northbound:'↑',Southbound:'↓',Eastbound:'→',Westbound:'←'})[bd]),el('b',{},bd+(g.line>=25?' boat':' platform')));
     box.append(el('div',{className:'ln'},'Take the '+lname(g.line)),bdg,el('div',{className:'dir'},tm.length?'Towards '+tm.slice(0,3).join(' or '):''),el('div',{className:'nx'},'Next stop '+S[g.stops[1]].n));
     const det=el('details');det.append(el('summary',{},'Ride '+n+(n>1?' stops':' stop')+' to '+last.n));const ol=el('ol');g.stops.slice(1).forEach(id=>ol.append(el('li',{},S[id].n)));det.append(ol);box.append(det);const lv=el('div',{className:'live'});lv.dataset.i=i;box.append(lv);rout.append(box)});
-  rout.append(el('div',{className:'lh end'},'Arrive at '+rB.n));notes(r);rout.insertBefore(shareRow(r),rout.children[1]||null);liveFor(r);
-  rout.append(el('p',{className:'note'},'Times are typical running times plus about '+CHANGE+' min per change. Planned works are from TfL’s published list (checked 5 Dec 2026, covers to 10 Jan 2027). Not live: check TfL on the day.'));
+  rout.append(el('div',{className:'lh end'},'Arrive at '+rB.n));notes(r);rout.insertBefore(shareRow(r),rout.children[1]||null);liveFor(r);extras(r);
+  rout.append(el('p',{className:'note'},'Times are typical running times plus about '+CHANGE+' min per change. Planned works are from TfL’s published list (checked 5 Dec 2026, covers to 10 Jan 2027). Live line status is used when you travel in the next 3 hours.'));
   if(nofly){req();return}
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;r.set.forEach(id=>{const s=S[id];x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
   const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clamp(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));
@@ -553,7 +567,7 @@ $('nb').onclick=openNear;$('nx').onclick=closeNear;
 
 // ---------- attractions ----------
 function nearestTo(la,lo,n){return Object.values(S).map(s=>({s,d:hav(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d).slice(0,n)}
-function showPlace(a,zoom=true){sel=null;PSEL=a;lastPlace=a;card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
+function showPlace(a,zoom=true){sel=null;PSEL=a;BSEL=null;lastPlace=a;$('cfac').replaceChildren();card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
   const nr=nearestTo(a.la,a.lo,3),cl=$('cl');cl.replaceChildren(...nr.map(({s,d})=>{const b=el('button',{className:'chip pchip'},'🚶 '+s.n+' · '+Math.max(1,Math.round(d*1.3/80))+' min');b.onclick=()=>walkTo(s,a);return b}));
   const n0=nr[0].s;$('rf').textContent='Route from nearest';$('rt').textContent='Route to nearest';$('rf').onclick=()=>{PSEL=null;openRoute(n0,null)};$('rt').onclick=()=>{PSEL=null;openRoute(null,n0)};
   placeInfo(a);if(zoom){const sc=Math.max(view.s,a.k==='r'?18:11);fly({x:a.x,y:a.y+H*.33/sc,s:sc})}req()}
@@ -739,6 +753,171 @@ async function stationBoard(s){clearTimeout(DTIMER);const tok=++DT,box=$('cdep')
 (()=>{try{const p=new URLSearchParams(location.search),st=p.get('station'),v=p.get('view');
   if(st){const n=norm(st),hit=S[st]||Object.values(S).find(s=>norm(s.n)===n)||Object.values(S).find(s=>norm(s.n).startsWith(n));if(hit)setTimeout(()=>select(hit),80)}
   else if(v==='route')setTimeout(()=>openRoute(null,null),80);else if(v==='nearest')setTimeout(openNear,80);else if(v==='settings')setTimeout(()=>$('setb').click(),80)}catch(e){}})();
+// ================= added features: live status, saved trips, leave-by, fares, step-free, bikes, filters, facilities =================
+const GOOD=new Set([10,18,19]),SEV_OFF=new Set([1,2,4,16,20]);
+const clip=t=>t.length>220?t.slice(0,217)+'…':t;
+const lineLabel=n=>(n>=22&&n<=24)?'South Western Railway':lname(n);
+let LS={t:0,lines:{},off:''};
+function nowish(){const t=when().getTime(),n=Date.now();return t>n-30*60000&&t<n+3*3600000}
+async function loadStatus(force){if(!force&&Date.now()-LS.t<120000)return LS;
+  try{const [a,b]=await Promise.all([tfl('/Line/Mode/tube,dlr,overground,elizabeth-line,cable-car/Status'),tfl('/Line/south-western-railway/Status').catch(()=>[])]);
+    const m={};for(const x of [...a,...b]){const ls=(x.lineStatuses||[]).slice().sort((p,q)=>(GOOD.has(p.statusSeverity)?1:0)-(GOOD.has(q.statusSeverity)?1:0)||p.statusSeverity-q.statusSeverity);if(!ls.length)continue;
+      const nums=x.id==='south-western-railway'?[22,23,24]:x.id==='london-cable-car'?[21]:[LBYTFL[x.id]].filter(Boolean),w=ls[0];
+      for(const n of nums)m[n]={sev:w.statusSeverity,desc:w.statusSeverityDescription||'',reason:(w.reason||'').replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim().replace(/^[.:\s]+$/,'')}}
+    const off=Object.keys(m).filter(n=>SEV_OFF.has(m[n].sev)).sort().join(',');const changed=off!==LS.off;
+    LS={t:Date.now(),lines:m,off};renderStatus();
+    if(changed&&rp.style.display==='block'&&rA&&rB&&nowish()&&!SF)go(true)}catch(e){}
+  return LS}
+function badLines(){const m=LS.lines,out=new Map();for(const n in m){if(GOOD.has(m[n].sev))continue;if(+n>=22&&+n<=24&&!SWRON)continue;if(+n>=25&&+n<=28&&!BOATS)continue;const k=lineLabel(+n);if(!out.has(k))out.set(k,{n:+n,...m[n]})}return out}
+function renderStatus(){const b=$('lsb');if(!Object.keys(LS.lines).length){b.hidden=true;return}b.hidden=false;const bad=badLines();
+  b.classList.toggle('bad',bad.size>0);
+  if(!bad.size)b.textContent='✓ Good service on all lines';
+  else if(bad.size===1){const [k,v]=[...bad][0];b.textContent='⚠ '+k+': '+v.desc}
+  else b.textContent='⚠ '+bad.size+' lines have problems · tap for details';
+  if($('lsp').style.display==='block')fillStatus()}
+function fillStatus(){const o=$('lsout');o.replaceChildren();const bad=badLines();
+  o.append(el('p',{className:'note'},'Live from TfL, updated '+hm(new Date(LS.t))+'. When you plan a journey for the next 3 hours, suspended lines are left out of the route.'));
+  for(const [k,v] of bad){const box=el('div',{className:'lsrow'}),c=v.n>=22&&v.n<=24?L[22].c:L[v.n].c;box.style.setProperty('--c',c==='#231f20'?'#555':c);
+    box.append(el('b',{},k),el('span',{className:'lsd'},v.desc));if(v.reason)box.append(el('p',{className:'lnote'},clip(v.reason)));o.append(box)}
+  const good=[...new Set(Object.keys(LS.lines).filter(n=>GOOD.has(LS.lines[n].sev)).map(n=>lineLabel(+n)))];
+  if(good.length)o.append(el('p',{className:'note'},'Good service: '+good.join(', ')+'.'))}
+function openStatus(){closeWalk();closeUI();card.style.display='none';np.style.display='none';rp.style.display='none';$('sp').style.display='none';$('lsp').style.display='block';document.querySelector('.top').style.display='none';fillStatus();loadStatus(true);pushUI()}
+$('lsb').onclick=openStatus;$('lspx').onclick=()=>{$('lsp').style.display='none';document.querySelector('.top').style.display=''};
+function applyLive(X){X.liveOff=[];if(SF||!nowish())return;for(const n in LS.lines){if(SEV_OFF.has(LS.lines[n].sev)&&!X.off.has(+n)){X.off.add(+n);X.liveOff.push(+n)}}}
+function liveNotes(r){if(!nowish()||!Object.keys(LS.lines).length)return;const box=el('div',{className:'svc'}),seen=new Set();
+  for(const n of r.lines){const s=LS.lines[n],k=lineLabel(n);if(!s||GOOD.has(s.sev)||seen.has(k))continue;seen.add(k);box.append(el('p',{className:'warn'},'Live: '+k+' – '+s.desc+(s.reason?'. '+clip(s.reason):'')))}
+  for(const n of (SV.liveOff||[])){const k=lineLabel(n);if(seen.has(k))continue;seen.add(k);box.append(el('p',{className:'wk'},'Avoiding the '+k+': '+LS.lines[n].desc.toLowerCase()+' right now.'))}
+  if(box.childNodes.length){const a=rout.querySelector('.rsum');if(a)a.after(box)}}
+loadStatus(true);setInterval(()=>{if(!document.hidden)loadStatus(true)},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadStatus()});
+
+// ---------- saved journeys & recent ----------
+const TR={get(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const same=(x,a,b)=>x[0]===a&&x[1]===b;
+function addRecent(a,b){const r=TR.get('recent').filter(x=>!same(x,a,b));r.unshift([a,b]);TR.set('recent',r.slice(0,8))}
+function isSaved(a,b){return TR.get('trips').some(x=>same(x,a,b))}
+function toggleSave(a,b){let t=TR.get('trips');if(isSaved(a,b))t=t.filter(x=>!same(x,a,b));else t.unshift([a,b]);TR.set('trips',t.slice(0,15))}
+function useTrip(a,b){const A=S[NM[a]],B=S[NM[b]];if(!A||!B){toast('Couldn’t find that station');return}rA=A;rB=B;$('ra').value=A.n;$('rb').value=B.n;go()}
+function showTrips(){const t=TR.get('trips'),r=TR.get('recent').filter(x=>!t.some(y=>same(y,x[0],x[1])));if(!t.length&&!r.length)return;const box=el('div',{className:'trips'});
+  const row=(x,saved)=>{const w=el('div',{className:'trow'}),b=el('button',{className:'tgo'},(saved?'★ ':'🕘 ')+x[0]+' → '+x[1]);b.onclick=()=>useTrip(x[0],x[1]);
+    const rv=el('button',{className:'tx',title:'Go the other way'},'⇄');rv.setAttribute('aria-label','Plan '+x[1]+' to '+x[0]);rv.onclick=()=>useTrip(x[1],x[0]);w.append(b,rv);
+    if(saved){const d=el('button',{className:'tx',title:'Remove'},'✕');d.setAttribute('aria-label','Remove saved journey');d.onclick=()=>{toggleSave(x[0],x[1]);box.remove();showTrips()};w.append(d)}return w};
+  if(t.length){box.append(el('p',{className:'sh'},'Saved journeys'));t.forEach(x=>box.append(row(x,true)))}
+  if(r.length){box.append(el('p',{className:'sh'},'Recent'));r.slice(0,4).forEach(x=>box.append(row(x,false)))}
+  rout.append(box)}
+function saveBtn(r){const a=S[r.A].n,b=S[r.B].n,sum=rout.querySelector('.rsum');addRecent(a,b);if(!sum)return;
+  const sv=el('button',{className:'star'},isSaved(a,b)?'★ Saved':'☆ Save');sv.onclick=()=>{toggleSave(a,b);sv.textContent=isSaved(a,b)?'★ Saved':'☆ Save';toast(isSaved(a,b)?'Saved. It’ll show when you open Plan a journey.':'Removed from saved journeys')};sum.append(sv)}
+function extras(r){saveBtn(r);liveNotes(r);fareFor(r);leaveBy(r)}
+
+// ---------- fares ----------
+const CAPS={2:8.90,3:10.50,4:12.80,5:15.30,6:16.30};
+const napOf=s=>{if(!s.t)return null;const v=Object.values(s.t);return v.find(x=>/^940G/.test(x))||v[0]};
+const money=x=>'£'+(+x).toFixed(2);
+function isPeak(T){const d=T.getDay(),m=T.getHours()*60+T.getMinutes();if(d===0||d===6||BH.includes(ymd(T)))return false;return (m>=390&&m<570)||(m>=960&&m<1140)}
+const FC={};
+async function fareFor(r){const A=S[r.A],B=S[r.B],box=el('div',{className:'fare'}),at=rout.querySelector('.shr')||rout.querySelector('.rsum');if(!at)return;at.after(box);
+  const nr=()=>box.append(el('a',{href:'https://www.nationalrail.co.uk/',target:'_blank',rel:'noopener'},'Check National Rail fares ↗'));
+  const a=napOf(A),b=napOf(B);if(!a||!b){box.append(el('span',{},'💷 TfL doesn’t list a pay-as-you-go fare for this journey. '));nr();return}
+  box.append(el('span',{className:'note'},'💷 Checking the fare…'));
+  let res;try{const k=a+'>'+b;res=FC[k]||(FC[k]=await tfl('/StopPoint/'+a+'/FareTo/'+b))}catch(e){box.replaceChildren(el('span',{className:'note'},'💷 Couldn’t get the fare right now.'));return}
+  if(route!==r)return;box.replaceChildren();
+  const rows=(res[0]&&res[0].rows)||[],tk=(rows[0]&&rows[0].ticketsAvailable)||[],payg=tk.filter(t=>/pay as you go/i.test(t.ticketType&&t.ticketType.type||''));
+  const pk=payg.find(t=>/^peak/i.test(t.ticketTime.type)),op=payg.find(t=>/off/i.test(t.ticketTime.type)),any=payg[0];
+  if(!any){box.append(el('span',{},'💷 TfL doesn’t list a pay-as-you-go fare for this journey. '));nr();return}
+  const peak=isPeak(when()),main=(peak?pk:op)||any;
+  box.append(el('b',{},'💷 '+money(main.cost)),el('span',{},' single with contactless or Oyster'+(pk&&op?(peak?' (peak)':' (off-peak)'):'')));
+  if(pk&&op&&pk.cost!==op.cost)box.append(el('div',{className:'lnote'},'Peak '+money(pk.cost)+' · off-peak '+money(op.cost)+'. Peak is 06:30–09:30 and 16:00–19:00 on weekdays.'));
+  const zs=[...r.set].flatMap(id=>String(S[id].z).split('/')).map(Number).filter(n=>n>=1&&n<=9);
+  if(zs.length&&Math.min(...zs)===1){const mx=Math.max(2,...zs);if(CAPS[mx])box.append(el('div',{className:'lnote'},'Daily cap for zones 1–'+mx+': '+money(CAPS[mx])+', so a day of journeys like this won’t cost more than that.'))}
+  if([...r.lines].some(l=>l>=22&&l<=28))box.append(el('div',{className:'lnote'},'This is TfL’s fare between the two stations. Rail and river legs may be priced differently.'))}
+
+// ---------- leave by (SWR legs) ----------
+let LBT=0;
+async function leaveBy(r){const k=r.legs.findIndex(g=>g.line>=22&&g.line<=24);if(k<0)return;const tok=++LBT,g=r.legs[k],st=S[g.stops[0]],en=S[g.stops[g.stops.length-1]];if(!st.c||!en.c)return;
+  const box=el('div',{className:'lby'}),at=rout.querySelector('.lsum')||rout.querySelector('.rsum');if(!at)return;at.after(box);
+  if(!rdKey()){box.append(el('span',{className:'note'},'🕒 Add your Rail Data key in ⚙ Settings to get a “leave by” time for the train from '+st.n+'.'));return}
+  let pre=0;for(let i=0;i<k;i++)pre+=legMins(r.legs[i])+CHANGE;
+  const now=Date.now(),T=when(),atSt=new Date(Math.max(T.getTime(),now)+pre*60000),off=Math.round((atSt-now)/60000);
+  if(off>119){box.append(el('span',{className:'note'},'🕒 A “leave by” time appears when you’re travelling within the next 2 hours.'));return}
+  box.append(el('span',{className:'note'},'🕒 Working out when to leave…'));
+  let j;try{j=await rdm('GetDepBoardWithDetails/'+st.c+'?numRows=10&filterCrs='+en.c+'&filterType=to&timeOffset='+Math.max(0,off-2)+'&timeWindow=120')}catch(e){if(tok===LBT)box.replaceChildren(el('span',{className:'note'},'🕒 Couldn’t get live train times for '+st.n+' right now.'));return}
+  if(tok!==LBT||route!==r)return;box.replaceChildren();
+  const svc=(j.trainServices||[]).map(s=>{const sd=nrTime(s.std,atSt),ed=nrTime(s.etd,atSt)||sd;return {s,sd,ed}}).filter(x=>x.sd&&!/cancel/i.test(x.s.etd||'')&&!x.s.isCancelled&&x.ed.getTime()>=atSt.getTime()-30000).sort((a,b)=>a.ed-b.ed);
+  const late=atSt.getHours()>=21||atSt.getHours()<3;
+  if(!svc.length){box.append(el('p',{className:'warn'},'🚫 No direct trains from '+st.n+' to '+en.n+' in the next two hours.'+(late?' You may have missed the last train tonight; check National Rail.':'')));return}
+  const x=svc[0],lb=new Date(x.ed.getTime()-pre*60000),mins=Math.round((lb-now)/60000),o=S[r.legs[0].stops[0]].n;
+  box.append(el('b',{},'🕒 '+(k?'Leave '+o+' by '+hm(lb):'Be at '+st.n+' by '+hm(new Date(x.ed.getTime()-3*60000)))),el('span',{},' for the '+hm(x.ed)+' from '+st.n+(x.s.platform?', platform '+x.s.platform:'')+(k&&mins>0?' · that’s in '+mins+' min':'')));
+  if(svc[1])box.append(el('div',{className:'lnote'},'If you miss it: '+hm(svc[1].ed)+(k?' (leave by '+hm(new Date(svc[1].ed.getTime()-pre*60000))+')':'')+(svc[2]?', then '+hm(svc[2].ed):'')+'. Allows '+CHANGE+' min for each change.'));
+  if(late&&svc.length<=3)box.append(el('p',{className:'warn'},'Last trains: only '+svc.length+' more direct train'+(svc.length>1?'s':'')+' to '+en.n+' on the board. The last one shown leaves '+st.n+' at '+hm(svc[svc.length-1].ed)+'.'))}
+
+// ---------- step-free routes (TfL journey planner) ----------
+let SF=false;try{SF=localStorage.getItem('sf')==='1'}catch(e){}
+$('rsf').checked=SF;$('rsf').onchange=()=>{SF=$('rsf').checked;try{localStorage.setItem('sf',SF?'1':'0')}catch(e){}go()};
+let LIFTS={t:0,list:[]};
+async function loadLifts(){if(Date.now()-LIFTS.t<300000)return LIFTS.list;try{LIFTS={t:Date.now(),list:await tfl('/Disruptions/Lifts/v2/')}}catch(e){}return LIFTS.list}
+function liftsAt(s){const n=norm(s.n),ids=s.t?Object.values(s.t):[];return LIFTS.list.filter(x=>ids.includes(x.stationUniqueId)||norm((x.message||'').split(':')[0])===n)}
+const NMN={};for(const k in S)NMN[norm(S[k].n)]=k;
+const keyFor=p=>{if(!p)return null;if(p.id&&NAP[p.id])return NAP[p.id];if(p.naptanId&&NAP[p.naptanId])return NAP[p.naptanId];const nm=norm((p.name||p.commonName||'').replace(/ (Underground|DLR|Rail|ELL|London Overground)? ?Station.*$/i,'').replace(/ \(.*\)$/,'').trim());return NMN[nm]||NMN[nm.replace(/^london /,'')]||null};
+function fitRoute(r){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;r.set.forEach(id=>{const s=S[id];x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});if(x0>x1)return;
+  const top=40,bot=Math.min(rp.offsetHeight,H*.55)+80,avail=Math.max(120,H-top-bot),sc=clamp(Math.min((W-170)/(x1-x0||1),avail/(y1-y0||1)));fly({x:(x0+x1)/2,y:(y0+y1)/2-((top-bot)/2)/sc,s:sc})}
+let SFT=0;
+async function sfGo(nofly){const tok=++SFT,A=rA,B=rB,T=when();route=null;req();
+  rout.append(el('p',{className:'note'},'♿ Asking TfL’s journey planner for a step-free route…'));
+  const pt=s=>napOf(s)||(s.la+','+s.lo),q='?accessibilityPreference=StepFreeToPlatform&mode=tube,dlr,overground,elizabeth-line,national-rail,cable-car,walking&date='+ymd(T).replace(/-/g,'')+'&time='+hm(T).replace(':','')+'&timeIs=Departing&walkingSpeed=Slow';
+  let j;try{j=await tfl('/Journey/JourneyResults/'+encodeURIComponent(pt(A))+'/to/'+encodeURIComponent(pt(B))+q)}catch(e){if(tok!==SFT)return;rout.replaceChildren(el('p',{className:'warn'},'Couldn’t get a step-free route from TfL'+(navigator.onLine===false?' (you’re offline).':'. Try again, or untick Step-free to see the usual route.')));return}
+  if(tok!==SFT||rA!==A||rB!==B)return;rout.replaceChildren();await loadLifts();if(tok!==SFT)return;
+  const js=j.journeys||[];if(!js.length){rout.append(el('p',{className:'warn'},'TfL couldn’t find a step-free route between these stations at that time.'));return}
+  const jr=js[0],ride=jr.legs.filter(l=>l.mode.id!=='walking'),ch=Math.max(0,ride.length-1);
+  const sum=el('div',{className:'rsum'});sum.append(el('b',{},'♿ About '+jr.duration+' min'),el('span',{},ch?ch+(ch>1?' changes':' change'):'No changes'));rout.append(sum);
+  rout.append(el('p',{className:'note'},'Step-free from street to platform, from TfL’s journey planner. Leave '+hm(new Date(jr.startDateTime))+', arrive '+hm(new Date(jr.arrivalDateTime))+'. There may still be a gap or step between platform and train.'));
+  const legs=[],stopsSeen=new Set();
+  jr.legs.forEach((l,i)=>{const lid=l.routeOptions&&l.routeOptions[0]&&l.routeOptions[0].lineIdentifier&&l.routeOptions[0].lineIdentifier.id,n=lid==='south-western-railway'?22:LBYTFL[lid],walk=l.mode.id==='walking';
+    const c=n?(L[n].c==='#231f20'?'#555':L[n].c):walk?'#9aa0a6':'#666',box=el('div',{className:'leg'+(walk?' walk':'')});box.style.setProperty('--c',c);
+    box.append(el('div',{className:'lh'},hm(new Date(l.departureTime))+' · '+(l.departurePoint.commonName||'').replace(/ (Underground|Rail|DLR)? ?Station$/,'')),el('div',{className:'ln'},(walk?'🚶 ':l.mode.id.includes('bus')?'🚌 ':'')+l.instruction.summary),el('div',{className:'nx'},'About '+l.duration+' min'+(l.instruction.detailed&&l.instruction.detailed!==l.instruction.summary?' · '+l.instruction.detailed:'')));
+    const dis=(l.disruptions||[]).filter(d=>d.description).slice(0,1);dis.forEach(d=>box.append(el('div',{className:'lnote'},'⚠ '+clip(d.description))));rout.append(box);
+    if(n&&!walk){const ks=[keyFor(l.departurePoint),...((l.path&&l.path.stopPoints)||[]).map(keyFor)].filter(Boolean).map(Number).filter((v,ix,a)=>ix===0||v!==a[ix-1]);if(ks.length>1){legs.push({line:n,stops:ks});ks.forEach(k=>stopsSeen.add(String(k)))}}});
+  rout.append(el('div',{className:'lh end'},'Arrive at '+B.n));
+  const lf=[...new Set([A,B,...[...stopsSeen].map(k=>S[k])])].flatMap(liftsAt);[...new Set(lf)].forEach(x=>rout.append(el('p',{className:'warn'},'🛗 '+x.message)));
+  if(js.length>1){const d=el('details');d.append(el('summary',{},'Other step-free options ('+(js.length-1)+')'));js.slice(1,4).forEach(x=>d.append(el('p',{className:'wk'},x.duration+' min · leave '+hm(new Date(x.startDateTime))+' · '+x.legs.filter(l=>l.mode.id!=='walking').map(l=>l.instruction.summary).join(', then '))));rout.append(d)}
+  if(legs.length){const set=new Set(stopsSeen);[A.id,B.id].forEach(x=>set.add(String(x)));route={t:jr.duration,legs,set,ends:new Set([String(A.id),String(B.id),...legs.map(g=>String(g.stops[0]))]),lines:new Set(legs.map(g=>g.line)),A:A.id,B:B.id,sf:true};
+    rout.insertBefore(shareRow(route),rout.children[1]||null);saveBtn(route);liveNotes(route);fareFor(route);if(!nofly)fitRoute(route)}
+  else{const a=S[A.id].n,b=S[B.id].n;addRecent(a,b)}
+  req()}
+
+// ---------- Santander Cycles ----------
+let BIKES=false;try{BIKES=localStorage.getItem('bikes')==='1'}catch(e){}
+let BK={t:0,list:[]},BSEL=null;
+async function loadBikes(force){if(!force&&Date.now()-BK.t<120000)return;try{const a=await tfl('/BikePoint');BK={t:Date.now(),list:a.map(b=>{const p={};for(const x of b.additionalProperties||[])p[x.key]=x.value;const [x,y]=proj(b.lat,b.lon);return {n:b.commonName,la:b.lat,lo:b.lon,x,y,bikes:+p.NbStandardBikes||0,eb:+p.NbEBikes||0,sp:+p.NbEmptyDocks||0,shut:p.Locked==='true'||p.Installed==='false'}})};if(BSEL&&card.style.display==='block'){const nb=BK.list.find(b=>b.n===BSEL.n);if(nb)showBike(nb)}}catch(e){if(force)toast('Couldn’t load Santander Cycles right now')}req()}
+function drawBikes(){if(!BIKES||route||view.s<13||!BK.list.length)return;const c=ctx,m=Math.max(8,Math.min(14,view.s*.75));c.save();c.textAlign='center';c.textBaseline='middle';c.font='700 '+(m*.72)+'px system-ui,sans-serif';
+  for(const b of BK.list){const x=(b.x-view.x)*view.s+W/2,y=(b.y-view.y)*view.s+H/2;if(x<-12||x>W+12||y<-12||y>H+12)continue;const n=b.bikes+b.eb,on=BSEL===b&&card.style.display==='block';
+    c.fillStyle=b.shut?'#9aa0a6':n?'#e30613':'#f3a7ab';rr(c,x-m/2,y-m/2,m,m,m*.25);c.fill();c.strokeStyle=on?'#111':'#fff';c.lineWidth=on?3:1.3;c.stroke();if(view.s>=11){c.fillStyle='#fff';c.fillText(String(n),x,y+.5)}}
+  c.restore()}
+function showBike(b){sel=null;PSEL=null;BSEL=b;lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
+  $('cn').textContent='🚲 '+b.n;$('cm').textContent='Santander Cycles docking station';
+  $('cdep').replaceChildren(el('div',{className:'fac'},b.shut?'Closed right now':'🚲 '+b.bikes+' bike'+(b.bikes===1?'':'s')+' · ⚡ '+b.eb+' e-bike'+(b.eb===1?'':'s')+' · 🅿 '+b.sp+' free dock'+(b.sp===1?'':'s')),el('div',{className:'lnote'},'Live from TfL at '+hm(new Date(BK.t))+'. Hire with the Santander Cycles app or at the terminal.'));
+  const nr=nearestTo(b.la,b.lo,1)[0].s;$('cl').replaceChildren();$('rf').textContent='Route from nearest';$('rt').textContent='Route to nearest';$('rf').onclick=()=>openRoute(nr,null);$('rt').onclick=()=>openRoute(null,nr);req()}
+function pickBike(px,py,bd){if(!BIKES||route||view.s<13)return null;let best=null;for(const b of BK.list){const d=Math.hypot((b.x-view.x)*view.s+W/2-px,(b.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=b}}return best}
+function setBikes(on){BIKES=on;try{localStorage.setItem('bikes',on?'1':'0')}catch(e){}$('ktog').textContent='🚲 Santander Cycles docks: '+(on?'On':'Off');$('ktog').classList.toggle('on',on);if(on){loadBikes();}else BSEL=null;req()}
+$('ktog').onclick=()=>{setBikes(!BIKES);if(BIKES)toast('Zoom in close to see docking stations. Red = bikes available.')};setBikes(BIKES);
+setInterval(()=>{if(BIKES&&!document.hidden)loadBikes(true)},120000);
+
+// ---------- restaurant & bar filters ----------
+let EF='all',EQ='';try{EF=localStorage.getItem('ef')||'all'}catch(e){}
+const eatKind=a=>/^(Bar|Pub)/.test(a.c)?'bars':/^Themed/.test(a.c)?'themed':'food';
+function eatOK(a){if(EF!=='all'&&eatKind(a)!==EF)return false;if(EQ&&!norm(a.n+' '+a.c).includes(norm(EQ)))return false;return true}
+function setEF(k){EF=k;try{localStorage.setItem('ef',k)}catch(e){}document.querySelectorAll('#efs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));countEF();if(PSEL&&PSEL.k==='r'&&!eatOK(PSEL))hideCard();req()}
+function countEF(){const all=ATTR.filter(a=>a.k==='r'),n=all.filter(eatOK).length;$('efn').textContent=n===all.length?'Showing all '+n+' restaurants and bars.':'Showing '+n+' of '+all.length+'.'+(n?'':' Try a different word.')}
+document.querySelectorAll('#efs button').forEach(b=>b.onclick=()=>setEF(b.dataset.k));$('efq').addEventListener('input',()=>{EQ=$('efq').value.trim();countEF();req()});setEF(EF);
+
+// ---------- station facilities ----------
+const FAC={};
+async function facFor(s){const box=$('cfac');box.replaceChildren();const id=napOf(s);if(!id)return;
+  let d;try{d=FAC[id]||(FAC[id]=await tfl('/StopPoint/'+id))}catch(e){return}if(sel!==s)return;
+  const f={};for(const p of d.additionalProperties||[])if(p.category==='Facility')f[p.key]=p.value;
+  const yn=v=>/^yes/i.test(v)?'yes':/^no/i.test(v)?'no':v,it=[];
+  if(f.Toilets)it.push('🚻 Toilets in the TfL station: '+yn(f.Toilets));if(f.Lifts!=null)it.push('🛗 Lifts: '+(f.Lifts==='0'?'none':f.Lifts));if(f.Escalators&&f.Escalators!=='0')it.push('Escalators: '+f.Escalators);
+  if(f.WiFi)it.push('📶 Wi-Fi: '+yn(f.WiFi));if(f['Car park'])it.push('🅿 Car park: '+yn(f['Car park']));if(f['Cash Machines']&&f['Cash Machines']!=='0')it.push('Cash machines: '+f['Cash Machines']);
+  await loadLifts();if(sel!==s)return;
+  if(it.length)box.append(el('div',{className:'fac'},it.join(' · ')));liftsAt(s).forEach(x=>box.append(el('p',{className:'warn'},'🛗 '+x.message)))}
 }
 </script>
 </body></html>

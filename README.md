@@ -40,3 +40,14 @@ Long-press the Tube Routes icon for shortcuts: Plan a route, Nearest stations, W
 Options: `station=` (any station name), `rows=` (3–15, default 8), `refresh=` (seconds, default 60).
 Show it on the home screen with a "web page widget" app from the Play Store. SWR trains need your
 Rail Data key, which you type into the page itself; it is stored only on the phone.
+
+## Live features (December 2026)
+
+- Live line status pill under the search bar; suspended lines are left out of routes for the next 3 hours.
+- Saved journeys (☆ Save) and recent journeys in Plan a journey.
+- "Leave by" times for routes with an SWR train (needs your Rail Data key), with a last-trains warning late at night.
+- Pay-as-you-go fares (peak/off-peak) and the daily cap, from TfL's fare API.
+- Step-free option, using TfL's journey planner, with live lift outages.
+- Santander Cycles docks with live bikes, e-bikes and spaces (Settings).
+- Restaurant and bar filters by type, cuisine or name (Settings).
+- Station facilities (toilets, lifts, Wi-Fi) on station cards.
