@@ -214,7 +214,7 @@ function draw(c,w,h,v,o){
     const dim=active||o.route;e.ls.forEach((l,i)=>{if(l===29||(o.noswr&&(l>=22&&l<=24||l==30))||(o.noboat&&l>=25&&l<=28))return;const on=!o.route&&(!active||active==l);if((pass===1)!==on&&dim)return;if(!dim&&pass)return;
       const off=(i-(n-1)/2)*lw;c.globalAlpha=on?1:p.dim;c.strokeStyle=colorOf(l,p);c.lineWidth=(l>=25&&l<=28)?lw*.7:l>=22?lw*.85:lw;c.setLineDash((l>=25&&l<=28)?[lw*1.6,lw*1.1]:[]);
       c.beginPath();c.moveTo(x1+nx*off,y1+ny*off);c.lineTo(x2+nx*off,y2+ny*off);c.stroke();
-      if((l==13||(l>=22&&l<=24)||l==30)&&on){c.strokeStyle=p.bg;c.lineWidth=lw*.32;c.stroke()}c.setLineDash([]);});
+      if((l==13||l==20||(l>=22&&l<=24)||l==30)&&on){c.strokeStyle=p.bg;c.lineWidth=lw*.32;c.stroke()}c.setLineDash([]);});
   }
   c.globalAlpha=1;
   if(o.route){for(const pass of [0,1])for(const g of o.route.legs){c.beginPath();g.stops.forEach((id,i)=>{const s=S[id];i?c.lineTo(X(s),Y(s)):c.moveTo(X(s),Y(s))});
