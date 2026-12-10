@@ -478,7 +478,7 @@ function fromSel(){$('rtm').value=$('rh').value+':'+$('rmi').value;go()}
 setNow();$('rd').addEventListener('change',go);$('rh').addEventListener('change',fromSel);$('rmi').addEventListener('change',fromSel);$('rnow').onclick=()=>{setNow();go()};
 
 // ---------- offline + install ----------
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl&&!(card.style.display==='block'||rp.style.display==='block')){rl=true;location.reload()}})}
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let deferred=null;const inst=$('inst'),seen=()=>{try{return localStorage.getItem('inst-x')}catch(e){return null}};
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(seen())return;$('instt').textContent='Install Tube Routes on your phone? It works offline once installed.';$('instgo').style.display='';inst.style.display='block'});
@@ -941,7 +941,8 @@ async function busShow(id,near){const tok=++BUST;$('cbus').replaceChildren();BNT
     return {paths,stops,name:or?or.name.replace(/&harr;/g,'↔').replace(/\s+/g,' '):''}};
   const dirs=[mk(o),mk(i)].filter(d=>d&&d.stops.length);if(!dirs.length){$('cm').textContent='TfL has no stop list for this route.';return}
   const nearIds=new Set(near||[]);let di=dirs.findIndex(d=>d.stops.some(x=>nearIds.has(x.id)));BUS={id,dirs,di:Math.max(0,di),near:nearIds};const all=dirs.flatMap(d=>d.stops);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
-  busCard();fitBox(x0,x1,y0,y1);req()}
+  busCard();busFit(x0,x1,y0,y1);req()}
+function busFit(x0,x1,y0,y1){const top=($('lsb').hidden?70:110)+10,bot=(card.style.display==='block'?card.offsetHeight:0)+90,avail=Math.max(160,H-top-bot),sc=clamp(Math.min((W-90)/(x1-x0||1),avail/(y1-y0||1))*.92);fly({x:(x0+x1)/2,y:(y0+y1)/2+((bot-top)/2)/sc,s:sc})}
 function nearStop(){if(!BUS||!BUS.near||!BUS.near.size)return null;return BUS.dirs[BUS.di].stops.find(x=>BUS.near.has(x.id))||null}
 function busCard(stop){if(!BUS)return;stop=stop||nearStop();const d=BUS.dirs[BUS.di],a=d.stops[0],z=d.stops[d.stops.length-1];
   $('cn').textContent='🚌 Bus '+busLabel(BUS.id);$('cm').textContent=(d.name||a.n+' ↔ '+z.n)+' · tap a stop for live times';
