@@ -273,7 +273,7 @@ new MutationObserver(req).observe(document.documentElement,{attributes:true,attr
 const P=new Map();let last=null,moved=0,tapT=0;
 const clamp=s=>Math.max(0.6,Math.min(40,s));
 function zoomAt(f,px,py){const wx=(px-W/2)/view.s+view.x,wy=(py-H/2)/view.s+view.y;view.s=clamp(view.s*f);view.x=wx-(px-W/2)/view.s;view.y=wy-(py-H/2)/view.s;req()}
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;last=null;anim=null;sug.style.display='none';$('lines').style.display='none'});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;last=null;anim=null;sug.style.display='none';$('lines').style.display='none';if(typeof BUS!=='undefined'&&BUS&&!sel&&!PSEL&&!BSEL)card.style.display='none'});
 cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId),n={x:e.clientX,y:e.clientY};
   if(P.size===1){view.x-=(n.x-o.x)/view.s;view.y-=(n.y-o.y)/view.s;moved+=Math.abs(n.x-o.x)+Math.abs(n.y-o.y);req()}
   P.set(e.pointerId,n);
@@ -287,7 +287,7 @@ function pick(px,py){let best=null,bd=22,pl=null;for(const id in S){{const vis=S
   if((PLACES||EATS)&&!route&&!active&&view.s>2.2)for(const a of ATTR){if(a.k==='r'?(!EATS||view.s<8||!eatOK(a)):!PLACES)continue;const d=Math.hypot((a.x-view.x)*view.s+W/2-px,(a.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;pl=a}}
   const bs=pickBusStop(px,py,bd);if(bs){busCard(bs);return}
   const pb=pickBike(px,py,bd);if(pb){showBike(pb);return}
-  if(pl)showPlace(pl,false);else if(best)select(best,false)}
+  if(pl)showPlace(pl,false);else if(best)select(best,false);else if(BUS)busCard()}
 let anim=null;function fly(to){const fr={...view},t0=performance.now();anim=to;
   const step=t=>{if(anim!==to)return;let u=Math.min(1,(t-t0)/600);if(matchMedia('(prefers-reduced-motion: reduce)').matches)u=1;const e=u<.5?2*u*u:1-(-2*u+2)**2/2;
     const ls=Math.log(fr.s)+(Math.log(to.s)-Math.log(fr.s))*e;view={x:fr.x+(to.x-fr.x)*e,y:fr.y+(to.y-fr.y)*e,s:Math.exp(ls)};req();if(u<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
@@ -945,7 +945,7 @@ async function busShow(id,near){const tok=++BUST;$('cbus').replaceChildren();BNT
   busCard();busFit(x0,x1,y0,y1);req()}
 function busFit(x0,x1,y0,y1){const top=($('lsb').hidden?70:110)+10,bot=(card.style.display==='block'?card.offsetHeight:0)+90,avail=Math.max(160,H-top-bot),sc=clamp(Math.min((W-90)/(x1-x0||1),avail/(y1-y0||1))*.92);fly({x:(x0+x1)/2,y:(y0+y1)/2+((bot-top)/2)/sc,s:sc})}
 function nearStop(){if(!BUS||!BUS.near||!BUS.near.size)return null;return BUS.dirs[BUS.di].stops.find(x=>BUS.near.has(x.id))||null}
-function busCard(stop){if(!BUS)return;stop=stop||nearStop();const d=BUS.dirs[BUS.di],a=d.stops[0],z=d.stops[d.stops.length-1];
+function busCard(stop){if(!BUS)return;card.style.display='block';stop=stop||nearStop();const d=BUS.dirs[BUS.di],a=d.stops[0],z=d.stops[d.stops.length-1];
   $('cn').textContent='🚌 Bus '+busLabel(BUS.id);$('cm').textContent=(d.name||a.n+' ↔ '+z.n)+' · tap a stop for live times';
   const box=$('cdep');box.replaceChildren();
   if(BUS.dirs.length>1){const sg=el('div',{className:'seg'});BUS.dirs.forEach((x,k)=>{const b=el('button',{className:k===BUS.di?'on':''},'Towards '+x.stops[x.stops.length-1].n);b.onclick=()=>{BUS.di=k;busCard();req()};sg.append(b)});box.append(sg)}
