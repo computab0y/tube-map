@@ -141,10 +141,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.seg button{flex:1;min-height:36px;font-size:13px;padding:0 6px}.seg button.on{background:#1d1d1f;color:#f5b400;border-color:#1d1d1f}
 .efq{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit;margin-top:4px}
 .blive{margin:6px 0}.bstops{margin:6px 0;padding-left:22px}.bstops li{margin:2px 0}.bst{min-height:34px;width:100%;text-align:left;justify-content:flex-start;font-size:14px;padding:0 8px}
+.bhd{font-weight:700;margin:10px 0 4px}.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bchip{min-height:34px;min-width:44px;padding:0 10px;border-radius:8px;background:#dc241f;color:#fff;border:0;font-weight:700;font-size:14px}.bchip.night{background:#1f2a5c}
 </style>
 <canvas id="map" aria-label="London Underground map"></canvas>
 <div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, places or a bus number" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
-<div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
+<div class="card" id="card"><button id="cx" class="cx" aria-label="Close details">✕</button><div class="cimg" id="cimg"></div><h2 id="cn"></h2><div class="meta" id="cm"></div><div id="cdep"></div><div id="cfac"></div><div id="cbus"></div><p id="cdesc"></p><a id="cpics" class="cpics" target="_blank" rel="noopener"></a><div class="chips" id="cl"></div><div class="cbtn"><button id="rf">Route from here</button><button id="rt">Route to here</button></div></div>
 <div id="lines"><div class="chips" id="lc"></div><div id="lst"></div></div>
 <div class="dock"><button id="lb">Lines</button><button id="rb2">Route</button><button id="nb">Nearest</button><button id="fit">Reset</button><button id="wp" hidden>Wallpaper</button></div>
 <div class="rp" id="rp"><div class="rh"><h3>Plan a journey</h3><button id="rmin">Hide steps</button><button id="rx" aria-label="Close route">Close</button></div>
@@ -294,7 +295,7 @@ let anim=null;function fly(to){const fr={...view},t0=performance.now();anim=to;
 const $=id=>document.getElementById(id),q=$('q'),sug=$('sug'),card=$('card');
 const el=(t,a={},txt)=>{const n=document.createElement(t);Object.assign(n,a);if(txt!=null)n.textContent=txt;return n};
 function chip(l,cb){const b=el('button',{className:'chip'},L[l].n);const c=L[l].c==='#231f20'?'#3a3d45':L[l].c;b.style.background=c;const [r,g,bb]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));if(r*.299+g*.587+bb*.114>150)b.style.color='#111';b.onclick=cb;return b}
-function select(s,zoom=true){sel=s;PSEL=null;BSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();stationBoard(s);facFor(s);$('cimg').style.display='none';$('cdesc').style.display='none';$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('cn').textContent=s.n;$('cm').textContent=(s.z==='outside'?'Outside fare zones':s.z==='NR'?'National Rail station':s.z==='pier'?'River pier':'Zone '+s.z)+' · '+s.l.length+(s.l.length>1?' lines':' line')+' · tap a line to highlight it';
+function select(s,zoom=true){sel=s;PSEL=null;BSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();stationBoard(s);facFor(s);busesFor(s);$('cimg').style.display='none';$('cdesc').style.display='none';$('rf').textContent='Route from here';$('rt').textContent='Route to here';$('cn').textContent=s.n;$('cm').textContent=(s.z==='outside'?'Outside fare zones':s.z==='NR'?'National Rail station':s.z==='pier'?'River pier':'Zone '+s.z)+' · '+s.l.length+(s.l.length>1?' lines':' line')+' · tap a line to highlight it';
   const cl=$('cl');cl.replaceChildren(...s.l.map(l=>chip(l,()=>setLine(active==l?null:String(l)))));
   $('rf').onclick=()=>openRoute(s,null);$('rt').onclick=()=>openRoute(null,s);
   if(zoom)fly({x:s.x,y:s.y+20/Math.max(view.s,9),s:Math.max(view.s,9)});req()}
@@ -570,7 +571,7 @@ $('nb').onclick=openNear;$('nx').onclick=closeNear;
 
 // ---------- attractions ----------
 function nearestTo(la,lo,n){return Object.values(S).map(s=>({s,d:hav(la,lo,s.la,s.lo)})).sort((a,b)=>a.d-b.d).slice(0,n)}
-function showPlace(a,zoom=true){sel=null;PSEL=a;BSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=a;$('cfac').replaceChildren();card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
+function showPlace(a,zoom=true){$('cbus').replaceChildren();BNT++;sel=null;PSEL=a;BSEL=null;$('rf').style.display='';$('rt').style.display='';lastPlace=a;$('cfac').replaceChildren();card.style.display='block';{const cp=$('cpics');if(a.k==='r'){cp.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.n+', '+(a.ad||'London'));cp.textContent='📷 See photos, menu and reviews on Google Maps';cp.style.display='block'}else cp.style.display='none'}pushUI();clearTimeout(DTIMER);DT++;$('cdep').replaceChildren();$('cn').textContent=a.n;$('cm').textContent=(a.k==='r'?a.c+' · '+a.ad:a.c)+' · tap a station for walking directions';
   const nr=nearestTo(a.la,a.lo,3),cl=$('cl');cl.replaceChildren(...nr.map(({s,d})=>{const b=el('button',{className:'chip pchip'},'🚶 '+s.n+' · '+Math.max(1,Math.round(d*1.3/80))+' min');b.onclick=()=>walkTo(s,a);return b}));
   const n0=nr[0].s;$('rf').textContent='Route from nearest';$('rt').textContent='Route to nearest';$('rf').onclick=()=>{PSEL=null;openRoute(n0,null)};$('rt').onclick=()=>{PSEL=null;openRoute(null,n0)};
   placeInfo(a);if(zoom){const sc=Math.max(view.s,a.k==='r'?18:11);fly({x:a.x,y:a.y+H*.33/sc,s:sc})}req()}
@@ -894,7 +895,7 @@ function drawBikes(){if(!BIKES||route||view.s<13||!BK.list.length)return;const c
   for(const b of BK.list){const x=(b.x-view.x)*view.s+W/2,y=(b.y-view.y)*view.s+H/2;if(x<-12||x>W+12||y<-12||y>H+12)continue;const n=b.bikes+b.eb,on=BSEL===b&&card.style.display==='block';
     c.fillStyle=b.shut?'#9aa0a6':n?'#e30613':'#f3a7ab';rr(c,x-m/2,y-m/2,m,m,m*.25);c.fill();c.strokeStyle=on?'#111':'#fff';c.lineWidth=on?3:1.3;c.stroke();if(view.s>=11){c.fillStyle='#fff';c.fillText(String(n),x,y+.5)}}
   c.restore()}
-function showBike(b){sel=null;PSEL=null;BSEL=b;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
+function showBike(b){$('cbus').replaceChildren();BNT++;sel=null;PSEL=null;BSEL=b;$('rf').style.display='';$('rt').style.display='';lastPlace=null;card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';
   $('cn').textContent='🚲 '+b.n;$('cm').textContent='Santander Cycles docking station';
   $('cdep').replaceChildren(el('div',{className:'fac'},b.shut?'Closed right now':'🚲 '+b.bikes+' bike'+(b.bikes===1?'':'s')+' · ⚡ '+b.eb+' e-bike'+(b.eb===1?'':'s')+' · 🅿 '+b.sp+' free dock'+(b.sp===1?'':'s')),el('div',{className:'lnote'},'Live from TfL at '+hm(new Date(BK.t))+'. Hire with the Santander Cycles app or at the terminal.'));
   const nr=nearestTo(b.la,b.lo,1)[0].s;$('cl').replaceChildren();$('rf').textContent='Route from nearest';$('rt').textContent='Route to nearest';$('rf').onclick=()=>openRoute(nr,null);$('rt').onclick=()=>openRoute(null,nr);req()}
@@ -929,7 +930,7 @@ const busNorm=t=>norm(t).replace(/^(bus|route)\s*/,'').replace(/\s+/g,'');
 function busMatches(t){const k=busNorm(t);if(!k||k.length>5||!/\d/.test(k)&&!BUSIDS.includes(k))return [];const ex=BUSIDS.filter(id=>id===k),pre=BUSIDS.filter(id=>id!==k&&id.startsWith(k));return [...ex,...pre].slice(0,ex.length?3:5)}
 const busLabel=id=>id.toUpperCase();
 async function seq(id,dir){try{return await tfl('/Line/'+encodeURIComponent(id)+'/Route/Sequence/'+dir+'?excludeCrowding=true')}catch(e){return null}}
-async function busShow(id){const tok=++BUST;closeUI();q.blur();setLine(null);sel=null;PSEL=null;BSEL=null;
+async function busShow(id,near){const tok=++BUST;$('cbus').replaceChildren();BNT++;closeUI();q.blur();setLine(null);sel=null;PSEL=null;BSEL=null;
   card.style.display='block';pushUI();clearTimeout(DTIMER);DT++;$('cfac').replaceChildren();$('cimg').style.display='none';$('cdesc').style.display='none';$('cpics').style.display='none';$('cl').replaceChildren();
   $('cn').textContent='🚌 Bus '+busLabel(id);$('cm').textContent='Loading the route from TfL…';$('cdep').replaceChildren();$('rf').style.display='none';$('rt').style.display='none';
   const [o,i]=await Promise.all([seq(id,'outbound'),seq(id,'inbound')]);if(tok!==BUST)return;
@@ -939,9 +940,10 @@ async function busShow(id){const tok=++BUST;closeUI();q.blur();setLine(null);sel
     const ids=or?or.naptanIds:sp.map(s=>s.id),stops=ids.map(k=>by[k]).filter(Boolean).map(s=>{const [x,y]=proj(s.lat,s.lon);return {id:s.id,n:s.name,l:s.stopLetter||'',la:s.lat,lo:s.lon,x,y}});
     return {paths,stops,name:or?or.name.replace(/&harr;/g,'↔').replace(/\s+/g,' '):''}};
   const dirs=[mk(o),mk(i)].filter(d=>d&&d.stops.length);if(!dirs.length){$('cm').textContent='TfL has no stop list for this route.';return}
-  BUS={id,dirs,di:0};const all=dirs.flatMap(d=>d.stops);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
+  const nearIds=new Set(near||[]);let di=dirs.findIndex(d=>d.stops.some(x=>nearIds.has(x.id)));BUS={id,dirs,di:Math.max(0,di),near:nearIds};const all=dirs.flatMap(d=>d.stops);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;all.forEach(s=>{x0=Math.min(x0,s.x);x1=Math.max(x1,s.x);y0=Math.min(y0,s.y);y1=Math.max(y1,s.y)});
   busCard();fitBox(x0,x1,y0,y1);req()}
-function busCard(stop){if(!BUS)return;const d=BUS.dirs[BUS.di],a=d.stops[0],z=d.stops[d.stops.length-1];
+function nearStop(){if(!BUS||!BUS.near||!BUS.near.size)return null;return BUS.dirs[BUS.di].stops.find(x=>BUS.near.has(x.id))||null}
+function busCard(stop){if(!BUS)return;stop=stop||nearStop();const d=BUS.dirs[BUS.di],a=d.stops[0],z=d.stops[d.stops.length-1];
   $('cn').textContent='🚌 Bus '+busLabel(BUS.id);$('cm').textContent=(d.name||a.n+' ↔ '+z.n)+' · tap a stop for live times';
   const box=$('cdep');box.replaceChildren();
   if(BUS.dirs.length>1){const sg=el('div',{className:'seg'});BUS.dirs.forEach((x,k)=>{const b=el('button',{className:k===BUS.di?'on':''},'Towards '+x.stops[x.stops.length-1].n);b.onclick=()=>{BUS.di=k;busCard();req()};sg.append(b)});box.append(sg)}
@@ -963,6 +965,21 @@ function drawBus(){if(!BUS)return;const c=ctx,d=BUS.dirs[BUS.di],sx=p=>(p[0]-vie
     if(view.s>=22||end){c.lineWidth=4;c.strokeStyle='rgba(255,255,255,.9)';c.strokeText(s.n,x+r+4,y);c.fillStyle='#8a1410';c.fillText(s.n,x+r+4,y)}});
   c.restore()}
 function pickBusStop(px,py,bd){if(!BUS)return null;let best=null;bd=Math.min(bd,18);for(const s of BUS.dirs[BUS.di].stops){const d=Math.hypot((s.x-view.x)*view.s+W/2-px,(s.y-view.y)*view.s+H/2-py);if(d<bd){bd=d;best=s}}return best}
+
+// ---------- buses from a station ----------
+const BNEAR={};let BNT=0;
+const busSort=(a,b)=>{const n=x=>/^n\d/.test(x)?1:0,num=x=>parseInt(x.replace(/^\D+/,''))||0;return n(a)-n(b)||(/^\d/.test(a)?0:1)-(/^\d/.test(b)?0:1)||num(a)-num(b)||a.localeCompare(b)};
+async function busesFor(s){const box=$('cbus'),tok=++BNT;box.replaceChildren();
+  const k=s.la.toFixed(4)+','+s.lo.toFixed(4);let sp=BNEAR[k];
+  if(!sp){box.append(el('div',{className:'lnote'},'🚌 Looking for buses nearby…'));try{sp=BNEAR[k]=(await tfl('/StopPoint?lat='+s.la+'&lon='+s.lo+'&stopTypes=NaptanPublicBusCoachTram&radius=300&modes=bus')).stopPoints||[]}catch(e){if(tok===BNT)box.replaceChildren();return}}
+  if(tok!==BNT||sel!==s)return;box.replaceChildren();
+  const rt=new Map();for(const p of sp.slice().sort((a,b)=>a.distance-b.distance))for(const l of p.lines||[]){if(!BUSIDS.includes(l.id))continue;if(!rt.has(l.id))rt.set(l.id,{d:p.distance,ids:[]});rt.get(l.id).ids.push(p.naptanId)}
+  if(!rt.size){box.append(el('div',{className:'lnote'},'🚌 No London buses stop within 300 m of this station.'));return}
+  const ids=[...rt.keys()].sort(busSort),day=ids.filter(x=>!/^n\d/.test(x)),night=ids.filter(x=>/^n\d/.test(x));
+  box.append(el('div',{className:'bhd'},'🚌 Buses from here ('+ids.length+')'));
+  const row=list=>{const w=el('div',{className:'bchips'});list.forEach(id=>{const b=el('button',{className:'bchip'+(/^n\d/.test(id)?' night':'')},busLabel(id));b.title='Bus '+busLabel(id)+' · stop about '+Math.round(rt.get(id).d)+' m away';b.onclick=()=>{q.value='Bus '+busLabel(id);busShow(id,rt.get(id).ids)};w.append(b)});return w};
+  if(day.length)box.append(row(day));if(night.length){box.append(el('div',{className:'lnote'},'Night buses'));box.append(row(night))}
+  box.append(el('div',{className:'lnote'},'Routes stopping within about 300 m. Tap one to see its route and live times at the nearest stop.'))}
 }
 </script>
 </body></html>

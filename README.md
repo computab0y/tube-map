@@ -52,3 +52,4 @@ Rail Data key, which you type into the page itself; it is stored only on the pho
 - Restaurant and bar filters by type, cuisine or name (Settings).
 - Station facilities (toilets, lifts, Wi-Fi) on station cards.
 - Bus routes: type a bus number (e.g. 38, N38) to see the route and its stops, with live times at each stop.
+- Station cards list the bus routes stopping within about 300 m; tap one for its route and live times at the nearest stop.
