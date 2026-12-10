@@ -263,7 +263,7 @@ function draw(c,w,h,v,o){
     ls.forEach((l,i)=>{const x=24*k+(i%cols)*colW,y=y0+Math.floor(i/cols)*rowH+rowH/2-4*k;c.fillStyle=colorOf(l,p);const sw=cols>2?16*k:26*k;rr(c,x,y-3*k,sw,6*k,3*k);c.fill();c.fillStyle=p.txt;c.fillText(cols>2?({6:'H’smith & City',21:'Cable car'})[l]||L[l].n:L[l].n,x+sw+6*k,y)});}
 }
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
-let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS});drawBus();drawBikes()})}
+let raf=0;function req(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;ctx.setTransform(dpr,0,0,dpr,0,0);const a0=active;if(typeof BUS!=='undefined'&&BUS&&!route)active='-1';try{draw(ctx,W,H,view,{theme:'day',labels:1,sel,route,closed:route?SV.closed:null,pin:typeof PIN!=='undefined'?PIN:null,places:PLACES,psel:PSEL,eats:EATS,walk:WALK,noswr:!SWRON,noboat:!BOATS})}finally{active=a0}drawBus();drawBikes()})}
 function size(){dpr=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;req()}
 const home=()=>({x:-4,y:-2,s:Math.min(W/62,H/95)});
 addEventListener('resize',size);size();view=home();req();
@@ -651,7 +651,7 @@ $('wx').onclick=()=>{$('wp2').style.display='none';document.querySelector('.top'
 // ---------- close details: ✕ button and phone Back ----------
 let uiPushed=false,lastPlace=null;
 function pushUI(){if(uiPushed)return;try{history.pushState({tubeUI:1},'');uiPushed=true}catch(e){}}
-function hideCard(){card.style.display='none';sel=null;PSEL=null;BUS=null;BUST++;req()}
+function hideCard(){card.style.display='none';sel=null;PSEL=null;if(BUS&&/^Bus /.test(q.value))q.value='';BUS=null;BUST++;req()}
 function closeDetails(){const w=$('wp2');if(w&&w.style.display==='block'){closeWalk();if(lastPlace){showPlace(lastPlace,false);return true}return true}
   if(card.style.display==='block'){hideCard();return true}return false}
 $('cx').onclick=()=>{hideCard();if(uiPushed){uiPushed=false;try{history.back()}catch(e){}}};
