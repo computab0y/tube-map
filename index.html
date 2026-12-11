@@ -163,7 +163,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">Tube Routes version 41 · 11 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">Tube Routes version 42 · 11 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -1010,7 +1010,8 @@ async function railPlan(r){const tok=++RPT,T=when(),now=Date.now();if(!r.legs.so
   for(let i=0;i<r.legs.length;i++){const g=r.legs[i],mins=legMins(g);if(i)t+=CHANGE*60000;
     if(!(g.line>=22&&g.line<=24||g.line==30)){t+=mins*60000;continue}
     const A=S[g.stops[0]],B=S[g.stops[g.stops.length-1]],at=new Date(t),k=A.n+'>'+B.n+'@'+ymd(at)+hm(at);
-    let j=RPC[k];if(!j){try{j=RPC[k]=await tfl('/Journey/JourneyResults/'+A.la+','+A.lo+'/to/'+B.la+','+B.lo+'?mode=national-rail&date='+ymd(at).replace(/-/g,'')+'&time='+hm(at).replace(':','')+'&timeIs=Departing')}catch(e){return}}
+    const pa=await nrId(A),pb=await nrId(B);if(tok!==RPT||route!==r)return;
+    let j=RPC[k];if(!j){try{j=RPC[k]=await tfl('/Journey/JourneyResults/'+encodeURIComponent(pa)+'/to/'+encodeURIComponent(pb)+'?mode=national-rail&date='+ymd(at).replace(/-/g,'')+'&time='+hm(at).replace(':','')+'&timeIs=Departing')}catch(e){return}}
     if(tok!==RPT||route!==r)return;
     const na=x=>norm(String(x||'').replace(/ Rail Station$/,'').replace(/^London /,'')),an=na(A.n),bn=na(B.n);
     const opts=(j.journeys||[]).map(x=>x.legs.filter(l=>l.mode.id!=='walking')).filter(ls=>ls.length===1&&ls[0].mode.id==='national-rail').map(ls=>ls[0])
@@ -1036,6 +1037,16 @@ function applyCalls(r,i,names,lv){const g=r.legs[i];if(!g||!names.length)return;
   if(sm)sm.textContent=fast?'⚡ Fast train to '+S[last].n+': '+(n>1?(n-1)+(n>2?' stops':' stop')+' on the way':'non-stop')+' (stopping trains call at '+all+')':'Ride '+n+(n>1?' stops':' stop')+' to '+S[last].n;
   if(ol)ol.replaceChildren(...calls.map(id=>el('li',{},S[id].n)));
   if(nx)nx.textContent='Next stop '+S[calls[0]].n;req()}
+
+// station code for TfL's journey planner (rail station, not the street), cached on the phone
+const NRID=(()=>{try{return JSON.parse(localStorage.getItem('nrid')||'{}')}catch(e){return {}}})();
+async function nrId(st){const k=st.n;if(NRID[k])return NRID[k];const fb=st.la+','+st.lo;
+  try{const q=st.n.replace(/ \(.*\)$/,''),m=(await tfl('/StopPoint/Search/'+encodeURIComponent(q)+'?modes=national-rail&maxResults=5')).matches||[];
+    const nn=x=>norm(String(x||'').replace(/ Rail Station$/,'').replace(/^London /,'')),want=nn(st.n);
+    const hit=m.find(x=>nn(x.name)===want)||m.find(x=>nn(x.name).startsWith(want));
+    let id=hit&&hit.id;if(id&&!/^910G/.test(id)){try{const h=await tfl('/StopPoint/'+id),c=(h.children||[]).find(x=>/^910G/.test(x.id||x.naptanId||''));id=c?(c.id||c.naptanId):null}catch(e){id=null}}
+    if(id&&Math.hypot((hit.lat-st.la)*111,(hit.lon-st.lo)*70)<2){NRID[k]=id;try{localStorage.setItem('nrid',JSON.stringify(NRID))}catch(e){}return id}}catch(e){}
+  return fb}
 }
 </script>
 </body></html>
