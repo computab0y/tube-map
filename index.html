@@ -142,6 +142,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .efq{width:100%;box-sizing:border-box;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:inherit;margin-top:4px}
 .blive{margin:6px 0}.bstops{margin:6px 0;padding-left:22px}.bstops li{margin:2px 0}.bst{min-height:34px;width:100%;text-align:left;justify-content:flex-start;font-size:14px;padding:0 8px}
 .bhd{font-weight:700;margin:10px 0 4px}.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.bchip{min-height:34px;min-width:44px;padding:0 10px;border-radius:8px;background:#dc241f;color:#fff;border:0;font-weight:700;font-size:14px}.bchip.night{background:#1f2a5c}
+.qr{display:flex;justify-content:center;padding:12px;background:#fff;border-radius:12px;margin:6px 0}.qr img,.qr canvas{width:220px;height:220px}
 </style>
 <canvas id="map" aria-label="London Underground map"></canvas>
 <div class="top"><div class="sb"><span class="rnd" aria-hidden="true"></span><input id="q" type="search" placeholder="Search stations, places or a bus number" autocomplete="off" aria-label="Search stations, lines or places"><button id="clr" aria-label="Clear search">×</button><button id="setb" aria-label="Settings">⚙</button></div><div id="sug" role="listbox"></div><button id="lsb" class="lsb" hidden></button></div>
@@ -160,7 +161,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="sset"><b>Restaurants &amp; bars filter</b><p>Choose what shows on the map.</p><div class="seg" id="efs"><button data-k="all">All</button><button data-k="food">Restaurants</button><button data-k="bars">Bars &amp; pubs</button><button data-k="themed">Themed</button></div><input id="efq" class="efq" placeholder="Cuisine or name, e.g. Italian, sushi, pizza" autocomplete="off" aria-label="Filter restaurants by cuisine or name"><p class="note" id="efn"></p><p class="note">Opening hours aren’t in the app; the Google Maps link on each restaurant shows them.</p></div>
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
-<div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p>
+<div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
 <p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
@@ -712,8 +713,8 @@ async function rdm(path){const k=rdKey();if(!k)throw new Error('nokey');let pref
   throw new Error('rdm '+last)}
 function showKeyState(msg,cls){const k=rdKey(),s=$('rds');s.className='note'+(cls?' '+cls:'');s.textContent=msg||(k?'Key saved on this phone (ends …'+k.slice(-4)+').':'No key saved.')}
 $('setb').onclick=()=>{closeUI();closeWalk();np.style.display='none';rp.style.display='none';$('sp').style.display='block';document.querySelector('.top').style.display='none';$('rdk').value='';showKeyState()};
-$('spx').onclick=()=>{$('sp').style.display='none';document.querySelector('.top').style.display=''};
-$('rdf').addEventListener('submit',e=>{e.preventDefault();const v=$('rdk').value.trim();if(!v){showKeyState('Paste a key first.','bad');return}
+$('spx').onclick=()=>{hideQR();$('sp').style.display='none';document.querySelector('.top').style.display=''};
+$('rdf').addEventListener('submit',e=>{e.preventDefault();let v=$('rdk').value.trim();{const mm=v.match(/[#&]key=([^&\s]+)/);if(mm)try{v=decodeURIComponent(mm[1])}catch(er){}}if(!v){showKeyState('Paste a key first.','bad');return}
   try{localStorage.setItem('rdmKey',v);localStorage.removeItem('rdmBase')}catch(err){showKeyState('Couldn’t save on this phone.','bad');return}$('rdk').value='';showKeyState('Saved. Tap Test to check it works.','ok')});
 $('rdr').onclick=()=>{try{localStorage.removeItem('rdmKey');localStorage.removeItem('rdmBase')}catch(e){}showKeyState('Key removed.')};
 $('rdt').onclick=async()=>{if(!rdKey()){showKeyState('Save a key first.','bad');return}showKeyState('Testing with Woking departures…');
@@ -982,6 +983,20 @@ async function busesFor(s){const box=$('cbus'),tok=++BNT;box.replaceChildren();
   const row=list=>{const w=el('div',{className:'bchips'});list.forEach(id=>{const b=el('button',{className:'bchip'+(/^n\d/.test(id)?' night':'')},busLabel(id));b.title='Bus '+busLabel(id)+' · stop about '+Math.round(rt.get(id).d)+' m away';b.onclick=()=>{q.value='Bus '+busLabel(id);busShow(id,rt.get(id).ids)};w.append(b)});return w};
   if(day.length)box.append(row(day));if(night.length){box.append(el('div',{className:'lnote'},'Night buses'));box.append(row(night))}
   box.append(el('div',{className:'lnote'},'Routes stopping within about 300 m. Tap one to see its route and live times at the nearest stop.'))}
+
+// ---------- set up another phone with the Rail Data key ----------
+(function(){try{const h=new URLSearchParams(location.hash.slice(1)),k=h.get('key');if(k){localStorage.setItem('rdmKey',k.trim());localStorage.removeItem('rdmBase');history.replaceState(null,'',location.pathname+location.search);setTimeout(()=>toast('Rail Data key saved on this phone. Live train times are on.'),900)}}catch(e){}})();
+const setupLink=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'#key='+encodeURIComponent(rdKey());
+let QRL=null;const loadQR=()=>QRL||(QRL=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=ok;sc.onerror=no;document.head.append(sc)}));
+let QRT=0;
+function hideQR(){$('rdqbox').hidden=true;$('rdqr').replaceChildren();clearTimeout(QRT)}
+$('rdq').onclick=async()=>{if(!rdKey()){showKeyState('Save your key on this phone first.','bad');return}
+  $('rdqbox').hidden=false;const box=$('rdqr');box.replaceChildren(el('p',{className:'note'},'Making the code…'));
+  try{await loadQR();box.replaceChildren();new QRCode(box,{text:setupLink(),width:220,height:220,correctLevel:QRCode.CorrectLevel.M})}catch(e){box.replaceChildren(el('p',{className:'note'},'Couldn’t make the QR code offline. Use Send link instead.'))}
+  clearTimeout(QRT);QRT=setTimeout(hideQR,120000)};
+$('rdqx').onclick=hideQR;
+$('rdcp').onclick=async()=>{try{await navigator.clipboard.writeText(setupLink());toast('Link copied. Paste it only to yourself.')}catch(e){toast('Couldn’t copy on this phone')}};
+$('rdsh').onclick=async()=>{const u=setupLink();if(navigator.share){try{await navigator.share({title:'Tube Routes setup',text:'Open on my other phone to add my Rail Data key to Tube Routes:',url:u})}catch(e){}}else{try{await navigator.clipboard.writeText(u);toast('Link copied. Paste it only to yourself.')}catch(e){}}};
 }
 </script>
 </body></html>
