@@ -227,7 +227,7 @@ function draw(c,w,h,v,o){
   if(o.walk){c.save();c.setLineDash([2*k,7*k]);c.lineCap='round';c.lineWidth=6*k;c.strokeStyle='#0019a8';c.beginPath();o.walk.pts.forEach(([px,py],i)=>{const x=(px-v.x)*v.s+w/2,y=(py-v.y)*v.s+h/2;i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.restore()}
   const pts=[];
   for(const id in S){const s=S[id],x=X(s),y=Y(s);if(x<-20||x>w+20||y<-20||y>h+20)continue;{const vis=s.l.filter(l=>l!==29&&!((o.noswr&&(l>=22&&l<=24||l==30))||(o.noboat&&l>=25&&l<=28)));if(!vis.length)continue}
-    const on=o.route?o.route.set.has(id):(!active||s.l.includes(+active));c.globalAlpha=on?1:p.dim*1.5;
+    const on=o.route?(o.route.set.has(id)&&!(o.route.skip&&o.route.skip.has(id))):(!active||s.l.includes(+active));c.globalAlpha=on?1:p.dim*1.5;
     const inter=s.l.filter(l=>l!==29).length>1||(o.route&&o.route.ends.has(id)),r=(inter?lw*1.15:lw*.6);
     if(s.z==='pier'){const q=lw*.78;c.fillStyle='#fff';rr(c,x-q,y-q,q*2,q*2,q*.45);c.fill();c.lineWidth=Math.max(1.6*k,lw*.36);c.strokeStyle='#1a8fd0';c.stroke();if(on)pts.push({s,x,y,inter:false});continue}
     c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=p.st;c.fill();c.lineWidth=inter?Math.max(2*k,lw*.42):Math.max(1.2*k,lw*.32);c.strokeStyle=inter?p.ring:colorOf(s.l[0],p);c.stroke();
@@ -729,11 +729,11 @@ async function swrLive(g,ready,lv){const start=S[g.stops[0]],end=S[g.stops[g.sto
   if(!svc.length){lv.append(el('div',{className:'lnote'},'No live trains found from '+start.n+' to '+end.n+' on the board right now.'));return null}
   svc.forEach(y=>{y.arr=null;y.n=0;for(const grp of (y.s.subsequentCallingPoints||[])){let k=0;for(const cp of (grp.callingPoint||[])){k++;if(cp.crs===end.c&&!y.arr){y.arr=nrTime(/\d\d:\d\d/.test(cp.et||'')?cp.et:cp.st,y.ed);y.n=k-1}}}});
   const byArr=svc.filter(y=>y.arr).sort((a,b)=>a.arr-b.arr||a.ed-b.ed),x=byArr[0]||svc[0],s=x.s,dest=(s.destination&&s.destination[0]&&s.destination[0].locationName)||'',late=s.etd&&s.etd!=='On time'&&/\d/.test(s.etd);
-  const arr=x.arr;
+  const arr=x.arr;{const nm=[];for(const grp of (s.subsequentCallingPoints||[])){for(const cp of (grp.callingPoint||[])){nm.push(cp.locationName);if(cp.crs===end.c)break}break}if(nm.length&&route)applyCalls(route,+lv.dataset.i,nm,lv)}
   const inMin=Math.max(0,Math.round((x.ed-Date.now())/60000)),row=el('div',{className:'lrow'+(late?' late':'')});
   row.append(el('span',{className:'ldot'}),el('b',{},hm(x.ed)),el('span',{},(inMin?'in '+inMin+' min':'due')+(dest?' · to '+dest:'')+(s.platform?' · Platform '+s.platform:'')));
   row.append(el('span',{className:'st '+(late||/delay/i.test(s.etd||'')?'bad':'ok')},late?'(was '+s.std+')':s.etd==='On time'?'On time':s.etd||''));lv.append(row);
-  const fst=x.n<=Math.max(1,Math.floor((g.stops.length-2)/2));lv.append(el('div',{className:'lnote'},(arr?(fst?'⚡ Fastest train, ':'')+(x.n?x.n+(x.n>1?' stops':' stop'):'non-stop')+' · arrives '+end.n+' '+hm(arr):'arrival time not given')+(cancelled?' · '+cancelled+' cancelled':'')));
+  const fst=x.n+1<g.stops.length-1;lv.append(el('div',{className:'lnote'},(arr?(fst?'⚡ Fastest train, ':'')+(x.n?x.n+(x.n>1?' stops':' stop'):'non-stop')+' · arrives '+end.n+' '+hm(arr):'arrival time not given')+(cancelled?' · '+cancelled+' cancelled':'')));
   const sooner=svc.find(y=>y!==x&&y.ed<x.ed);if(sooner)lv.append(el('div',{className:'lnote'},'The '+hm(sooner.ed)+' leaves earlier but stops more'+(sooner.arr?', arriving '+hm(sooner.arr):'')+'.'));
   return {dep:x.ed,arr:arr||new Date(x.ed.getTime()+legMins(g)*60000)}}
 
@@ -1013,17 +1013,28 @@ async function railPlan(r){const tok=++RPT,T=when(),now=Date.now();if(!r.legs.so
     if(tok!==RPT||route!==r)return;
     const na=x=>norm(String(x||'').replace(/ Rail Station$/,'').replace(/^London /,'')),an=na(A.n),bn=na(B.n);
     const opts=(j.journeys||[]).map(x=>x.legs.filter(l=>l.mode.id!=='walking')).filter(ls=>ls.length===1&&ls[0].mode.id==='national-rail').map(ls=>ls[0])
-      .filter(l=>na(l.departurePoint.commonName).includes(an)&&na(l.arrivalPoint.commonName).includes(bn)).sort((a,b)=>new Date(a.arrivalTime)-new Date(b.arrivalTime));
+      .filter(l=>na(l.departurePoint.commonName).includes(an)&&na(l.arrivalPoint.commonName).includes(bn)).filter(l=>{const on=new Set(g.stops.map(id=>na(S[id].n)));return ((l.path&&l.path.stopPoints)||[]).every(p=>on.has(na(p.name).replace(/ \(.*\)$/,'')))}).sort((a,b)=>new Date(a.arrivalTime)-new Date(b.arrivalTime));
     if(!opts.length){t+=mins*60000;continue}
     const l=opts[0],dep=new Date(l.departureTime),arr=new Date(l.arrivalTime),ride=Math.round((arr-dep)/60000),stops=Math.max(0,((l.path&&l.path.stopPoints)||[]).length-1),
-      fast=stops<=Math.max(1,Math.floor((g.stops.length-2)/2));
+      fast=stops+1<g.stops.length-1;
     const lv=rout.querySelector('.live[data-i="'+i+'"]');
-    if(lv&&fast){const lg=lv.closest('.leg')||lv.parentElement,sm=lg&&lg.querySelector('summary'),nx=lg&&lg.querySelector('.nx'),ps=(l.path&&l.path.stopPoints)||[];if(sm)sm.textContent='Fast train: '+(stops?stops+(stops>1?' stops':' stop'):'non-stop')+' to '+B.n+' (stopping trains call at all '+(g.stops.length-1)+')';if(nx&&ps[0])nx.textContent='Next stop '+String(ps[0].name||'').replace(/ Rail Station$/,'')}
+    applyCalls(r,i,((l.path&&l.path.stopPoints)||[]).map(p=>p.name),lv);
     if(lv)lv.append(el('div',{className:'lnote tt'},'🚆 Timetable: '+(fast?'⚡ fast train ':'train ')+hm(dep)+' → '+hm(arr)+' · '+ride+' min, '+(stops?stops+(stops>1?' stops':' stop'):'non-stop')+(opts.length>1?' (next fastest '+hm(new Date(opts[1].departureTime))+')':'')));
     saved+=(t+mins*60000)-arr.getTime();t=arr.getTime()}
   if(tok!==RPT||route!==r)return;
   const b=rout.querySelector('.rsum b'),nt=Math.max(1,Math.round(r.t-saved/60000));
   if(b&&Math.abs(saved)>=60000){b.textContent=b.textContent.replace(/About \d+ min/,'About '+nt+' min');rout.querySelector('.rsum').title='Includes the timetable train and the wait for it'}}
+
+// ---------- show only the stations the chosen train calls at ----------
+function applyCalls(r,i,names,lv){const g=r.legs[i];if(!g||!names.length)return;const nn=x=>norm(String(x||'').replace(/ Rail Station$/,'').replace(/^London /,'').replace(/ \(.*\)$/,''));
+  const want=new Set(names.map(nn)),last=g.stops[g.stops.length-1];
+  const calls=g.stops.slice(1).filter(id=>want.has(nn(S[id].n))||id===last);
+  r.skip=r.skip||new Set();g.stops.slice(1,-1).forEach(id=>{const k=String(id);if(calls.includes(id))r.skip.delete(k);else r.skip.add(k)});
+  const n=calls.length,lg=lv&&(lv.closest('.leg')||lv.parentElement);if(!lg){req();return}
+  const sm=lg.querySelector('summary'),ol=lg.querySelector('details ol'),nx=lg.querySelector('.nx'),all=g.stops.length-1,fast=n<all;
+  if(sm)sm.textContent=fast?'⚡ Fast train to '+S[last].n+': '+(n>1?(n-1)+(n>2?' stops':' stop')+' on the way':'non-stop')+' (stopping trains call at '+all+')':'Ride '+n+(n>1?' stops':' stop')+' to '+S[last].n;
+  if(ol)ol.replaceChildren(...calls.map(id=>el('li',{},S[id].n)));
+  if(nx)nx.textContent='Next stop '+S[calls[0]].n;req()}
 }
 </script>
 </body></html>
