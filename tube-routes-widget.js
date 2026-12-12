@@ -1,5 +1,5 @@
-// Tube Routes widget for Scriptable (iPhone)
-// Shows live departures from one station and opens Tube Routes when tapped.
+// TravelMesh widget for Scriptable (iPhone)
+// Shows live departures from one station and opens TravelMesh when tapped.
 // Set the station by long-pressing the widget → Edit Widget → Parameter (e.g. "Bank" or "Woking").
 // Run this script once inside Scriptable to add your Rail Data key for live SWR trains (optional).
 const APP = 'https://computab0y.github.io/tube-map/';
@@ -157,7 +157,7 @@ if (config.runsInWidget) {
   Script.setWidget(await build());
 } else {
   const a = new Alert();
-  a.title = 'Tube Routes widget';
+  a.title = 'TravelMesh widget';
   a.message = 'Preview the widget, or add your Rail Data key for live SWR trains.';
   a.addAction('Preview widget');
   a.addAction(Keychain.contains(KEY_NAME) ? 'Change Rail Data key' : 'Add Rail Data key');

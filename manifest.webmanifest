@@ -1,7 +1,7 @@
 {
-  "name": "Tube Routes – London route planner",
-  "short_name": "Tube Routes",
-  "description": "Searchable London rail map with a date-aware route planner and wallpaper maker.",
+  "name": "TravelMesh – London travel planner",
+  "short_name": "TravelMesh",
+  "description": "London travel map and planner: tube, rail, bus, river and bikes, with live times.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-# Tube Routes
+# TravelMesh
 
 A searchable London rail map you can install on your phone: all Tube lines, DLR, Elizabeth line, every London Overground line and the cable car.
 
@@ -22,14 +22,14 @@ Station and line data: based on [nicola/tubemaps](https://github.com/nicola/tube
 
 1. Install **Scriptable** (free) from the App Store.
 2. Open `tube-routes-widget.js` in this repository, tap **Raw**, and copy all of it.
-3. In Scriptable tap **+**, paste, and name the script *Tube Routes*. Run it once to preview, or to add your Rail Data key for live SWR trains (stored in Scriptable's Keychain on your phone).
-4. Add a Scriptable widget to your Home Screen, long-press it → **Edit Widget**, choose the *Tube Routes* script, set **When Interacting** to *Run Script*… or leave as is, and type a station name (for example `Bank` or `Woking`) in **Parameter**.
+3. In Scriptable tap **+**, paste, and name the script *TravelMesh*. Run it once to preview, or to add your Rail Data key for live SWR trains (stored in Scriptable's Keychain on your phone).
+4. Add a Scriptable widget to your Home Screen, long-press it → **Edit Widget**, choose the *TravelMesh* script, set **When Interacting** to *Run Script*… or leave as is, and type a station name (for example `Bank` or `Woking`) in **Parameter**.
 
-The widget shows live departures and opens Tube Routes at that station when tapped.
+The widget shows live departures and opens TravelMesh at that station when tapped.
 
 ## Android shortcuts
 
-Long-press the Tube Routes icon for shortcuts: Plan a route, Nearest stations, Woking live departures and Settings. Links like `?station=Bank` open the app straight to a station.
+Long-press the TravelMesh icon for shortcuts: Plan a route, Nearest stations, Woking live departures and Settings. Links like `?station=Bank` open the app straight to a station.
 
 ## Home-screen widget (Android)
 

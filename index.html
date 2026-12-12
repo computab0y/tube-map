@@ -4,8 +4,8 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Tube Routes">
-<title>Tube Routes</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="TravelMesh">
+<title>TravelMesh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm transit signage, night-sky dark.
@@ -163,7 +163,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 <div class="sset"><b>Live SWR train times</b><p>Paste your Consumer key from the Rail Data Marketplace (“Live Departure Board” product). It’s kept only on this phone.</p>
 <form id="rdf" class="nrow"><input id="rdk" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Consumer key" aria-label="Rail Data Marketplace Consumer key"><button type="submit">Save</button></form>
 <div class="row" style="margin-top:6px"><button id="rdt">Test</button><button id="rdr">Remove key</button></div><p id="rds" class="note"></p><div class="row" style="margin-top:6px"><button id="rdq">📲 Set up another phone</button></div><div id="rdqbox" hidden><p class="note">On the other phone, scan this with the camera, or open the link you send it. The key is then saved there. Treat this code and link like a password: anyone who has them can use your key.</p><div id="rdqr" class="qr"></div><div class="row"><button id="rdsh">Send link</button><button id="rdcp">Copy link</button><button id="rdqx">Hide</button></div></div>
-<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">Tube Routes version 43 · 12 Dec 2026</p></div>
+<p class="note">Don’t have one? Register free at <a href="https://raildata.org.uk" target="_blank" rel="noopener">raildata.org.uk</a>.</p></div><p class="note" id="ver" style="text-align:center;margin:14px 0 4px">TravelMesh version 44 · 12 Dec 2026</p></div>
 <div class="modal" id="mod"><div class="mbox">
 <img id="pv" alt="Wallpaper preview">
 <div class="row"><button data-th="night" class="on">Night</button><button data-th="day">Day</button><button data-th="paper">Paper</button></div>
@@ -483,7 +483,7 @@ setNow();$('rd').addEventListener('change',go);$('rh').addEventListener('change'
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}));if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||rl)return;if(!(card.style.display==='block'||rp.style.display==='block')){rl=true;location.reload();return}const ub=el('button',{className:'upd'},'✨ App updated – tap to load the new version');ub.onclick=()=>{rl=true;location.reload()};document.body.append(ub)})}
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 let deferred=null;const inst=$('inst'),seen=()=>{try{return localStorage.getItem('inst-x')}catch(e){return null}};
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(seen())return;$('instt').textContent='Install Tube Routes on your phone? It works offline once installed.';$('instgo').style.display='';inst.style.display='block'});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(seen())return;$('instt').textContent='Install TravelMesh on your phone? It works offline once installed.';$('instgo').style.display='';inst.style.display='block'});
 $('instgo').onclick=async()=>{inst.style.display='none';if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}};
 $('instx').onclick=()=>{inst.style.display='none';try{localStorage.setItem('inst-x','1')}catch(e){}};
 if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)&&!seen()){$('instt').textContent='To install: tap the Share button in Safari, then “Add to Home Screen”.';$('instgo').style.display='none';inst.style.display='block'}
@@ -556,12 +556,12 @@ $('nf').addEventListener('submit',async e=>{e.preventDefault();const raw=$('npc'
     if(r.status===404){nearMsg('Postcode '+raw+' wasn’t found. Check it and try again.');return}
     const j=await r.json(),res=j.result;if(!res||res.latitude==null){nearMsg('No location is recorded for '+raw+'.');return}
     showNear(res.latitude,res.longitude,full?(res.postcode||raw):raw+' (area centre)')}
-  catch(err){nearMsg(navigator.onLine===false?'You’re offline. Postcode search needs a connection; “Use my location” may still work.':'Couldn’t reach the postcode service from here. In the installed Tube Routes app this works with a connection.')}});
+  catch(err){nearMsg(navigator.onLine===false?'You’re offline. Postcode search needs a connection; “Use my location” may still work.':'Couldn’t reach the postcode service from here. In the installed TravelMesh app this works with a connection.')}});
 function locHelp(kind){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),and=/android/i.test(navigator.userAgent),inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  const box=el('div',{className:'lhelp'});box.append(el('b',{},kind===1?'Location is turned off for Tube Routes':'Your phone couldn’t find your location'));
+  const box=el('div',{className:'lhelp'});box.append(el('b',{},kind===1?'Location is turned off for TravelMesh':'Your phone couldn’t find your location'));
   box.append(el('p',{},'Web apps can’t open your phone’s settings for you, so here’s where to go:'));
   const steps=ios?['Open the Settings app → Privacy & Security → Location Services, and make sure it’s on.','In the same list, tap Safari Websites (or Settings → Apps → Safari → Location) and choose “While Using the App” or “Ask Next Time”.','Come back here and tap Try again, then choose Allow.']
-   :and?['Swipe down from the top of the screen and turn on Location.',inst?'Press and hold the Tube Routes icon → App info → Permissions → Location → Allow.':'In Chrome, tap ⋮ → Settings → Site settings → Location, find computab0y.github.io and set it to Allow.','Come back here and tap Try again.']
+   :and?['Swipe down from the top of the screen and turn on Location.',inst?'Press and hold the TravelMesh icon → App info → Permissions → Location → Allow.':'In Chrome, tap ⋮ → Settings → Site settings → Location, find computab0y.github.io and set it to Allow.','Come back here and tap Try again.']
    :['Turn on location for your device and allow it for this site in your browser’s settings.','Then tap Try again.'];
   const ol=el('ol');steps.forEach(t=>ol.append(el('li',{},t)));box.append(ol);
   const again=el('button',{className:'cb pri'},'Try again');again.onclick=findMe;box.append(again,el('p',{className:'note'},'Or type a postcode above instead.'));nout.replaceChildren(box)}
@@ -1001,7 +1001,7 @@ $('rdq').onclick=async()=>{if(!rdKey()){showKeyState('Save your key on this phon
   clearTimeout(QRT);QRT=setTimeout(hideQR,120000)};
 $('rdqx').onclick=hideQR;
 $('rdcp').onclick=async()=>{try{await navigator.clipboard.writeText(setupLink());toast('Link copied. Paste it only to yourself.')}catch(e){toast('Couldn’t copy on this phone')}};
-$('rdsh').onclick=async()=>{const u=setupLink();if(navigator.share){try{await navigator.share({title:'Tube Routes setup',text:'Open on my other phone to add my Rail Data key to Tube Routes:',url:u})}catch(e){}}else{try{await navigator.clipboard.writeText(u);toast('Link copied. Paste it only to yourself.')}catch(e){}}};
+$('rdsh').onclick=async()=>{const u=setupLink();if(navigator.share){try{await navigator.share({title:'TravelMesh setup',text:'Open on my other phone to add my Rail Data key to TravelMesh:',url:u})}catch(e){}}else{try{await navigator.clipboard.writeText(u);toast('Link copied. Paste it only to yourself.')}catch(e){}}};
 
 // ---------- timetable fast/slow trains for rail legs (TfL journey planner, national rail) ----------
 let RPT=0;const RPC={};
